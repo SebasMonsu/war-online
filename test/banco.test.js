@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { StatsBanco } from '../game/banco.js';
+import { StatsBanco, endereco } from '../game/banco.js';
 import { Stats } from '../game/stats.js';
 const { PGlite } = await import('@electric-sql/pglite').catch(() => ({}));
 const ST = { conq: 3, killed: 1, won: 9, lutas: 7 }, A = 'a'.repeat(20), B = 'b'.repeat(20);
@@ -23,4 +23,8 @@ test('ranking no banco', { skip: !PGlite && 'falta @electric-sql/pglite' }, asyn
     await s.envia(); assert.equal(s.fila.length, 0); assert.deepEqual(ve(s, A), [2, 3, 21, 0, 2]); // não somou duas vezes
     assert.equal((await pg.query('select count(*)::int n from war_partidas')).rows[0].n, 3);
   } finally { await pg.close(); fs.rmSync(raiz, { recursive: true, force: true }); }
+});
+test('endereço do banco colado de vários jeitos', () => {
+  const u = 'postgresql://eu:x@a-pooler.neon.tech/db?sslmode=require&channel_binding=require';
+  for (const t of [u, ` ${u}\n`, `DATABASE_URL=${u}`, `DATABASE_URL="${u}"\nOUTRA=1`, `'${u}'`]) assert.equal(endereco(t), u);
 });

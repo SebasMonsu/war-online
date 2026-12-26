@@ -16,6 +16,9 @@ on conflict (k) do update set name=excluded.name, wins=r.wins+excluded.wins, gam
 streak=case when excluded.wins=1 then r.streak+1 else 0 end, best=greatest(r.best, case when excluded.wins=1 then r.streak+1 else 0 end), last=excluded.last`;
 const ANTIGO = `insert into war_ranking (k,name,${C},last) values ($1,$2,${C.map((_, i) => '$' + (i + 3))},$11) on conflict (k) do nothing`;
 
+/** Aceita também o texto colado como num arquivo .env (DATABASE_URL="postgresql://…"). */
+export const endereco = (t) => t.match(/postgres(?:ql)?:\/\/[^\s'"]+/)?.[0] ?? t.trim();
+
 export async function conecta(url) {
   const { default: pg } = await import('pg');
   const pool = new pg.Pool({ connectionString: url, max: 2, connectionTimeoutMillis: 15000, query_timeout: 15000, idleTimeoutMillis: 10000 });

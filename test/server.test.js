@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import WebSocket from 'ws';
-const PORT = 3791, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'war-'));
+const PORT = +process.env.PORTA_TESTE || 3791, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'war-'));
 let srv;
 test.before(async () => { srv = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT, DATA_DIR: dir, BOT_MS: '1', GRACE_MS: '300', SEM_VOZ: '1', DADOS_MS: '5' }, stdio: 'inherit' }); for (let i = 0; i < 50; i++) { try { await fetch(`http://localhost:${PORT}/health`); return; } catch { await new Promise((r) => setTimeout(r, 100)); } } });
 test.after(() => { srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); });
