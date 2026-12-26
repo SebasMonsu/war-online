@@ -1,14 +1,15 @@
 // Encenação dos combates: corrida até a fronteira, duelo de espadas, barcos a vela e baixas.
 import * as THREE from 'three';
 import { battleMs, PACE } from '/shared/map.js';
-import { buildFigure, pose, HIT } from './figures.js';
+import { buildFigure, pose, HIT, METAL } from './figures.js';
 import { TOP, SIZE } from './board.js';
 import * as snd from './audio.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const mats = new Map(), SC = SIZE * 1.12, REACH = 1.55 * SC;
-const mat = (c, own) => { const k = c + (own ? 'x' : ''); if (!mats.has(k)) { const m = new THREE.MeshStandardMaterial({ color: c, roughness: .45, metalness: own ? .08 : .35 }); if (own) { m.emissive.set(c); m.emissiveIntensity = .42 * (1 - .8 * (m.color.r * .3 + m.color.g * .59 + m.color.b * .11)); } mats.set(k, m); } return mats.get(k); };
+const tecido = (c) => { const k = new THREE.Color(c); return k.multiplyScalar(.45 + .3 * (k.r * .3 + k.g * .59 + k.b * .11)); }; // pano: mais escuro que a cor da interface
+const mat = (c, own) => { const k = c + (own ? 'x' : ''); if (!mats.has(k)) { const m = new THREE.MeshStandardMaterial({ color: own ? tecido(c) : c, roughness: !own && METAL.has(c) ? .34 : .72, metalness: !own && METAL.has(c) ? .8 : 0, side: own ? THREE.DoubleSide : THREE.FrontSide }); if (own) { m.emissive.set(c); m.emissiveIntensity = .1 * (1 - .8 * (m.color.r * .3 + m.color.g * .59 + m.color.b * .11)); } mats.set(k, m); } return mats.get(k); };
 
 class Actor {
   constructor(B, hex) { this.B = B; this.f = buildFigure((c) => (c === null ? mat(hex, true) : mat(c))); this.o = this.f.root; this.o.scale.setScalar(SC); B.s.add(this.o); this.st = 'idle'; this.t = Math.random() * 3; this.guard = 0; this.up = (dt) => this.update(dt); B.ups.add(this.up); }

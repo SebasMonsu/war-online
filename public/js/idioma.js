@@ -5,18 +5,23 @@ export const IDIOMAS = [
   { id: 'pt', nome: 'Português', voz: 'pt-BR', col: 0 }, { id: 'es', nome: 'Español', voz: 'es-AR', col: 1 },
   { id: 'en', nome: 'English', voz: 'en-US', col: 2 }, { id: 'fr', nome: 'Français', voz: 'fr-FR', col: 3 },
   { id: 'de', nome: 'Deutsch', voz: 'de-DE', col: 4 },
+  // estes ficam cada um no seu arquivo, baixado só quando alguém escolhe
+  ...[['it', 'Italiano', 'it-IT'], ['zh', '中文', 'zh-CN'], ['hi', 'हिन्दी', 'hi-IN'], ['ar', 'العربية', 'ar-SA'], ['ru', 'Русский', 'ru-RU'], ['ja', '日本語', 'ja-JP'], ['ko', '한국어', 'ko-KR'], ['tr', 'Türkçe', 'tr-TR'], ['id', 'Bahasa Indonesia', 'id-ID'], ['vi', 'Tiếng Việt', 'vi-VN'], ['pl', 'Polski', 'pl-PL'], ['uk', 'Українська', 'uk-UA'], ['nl', 'Nederlands', 'nl-NL']].map(([id, nome, voz]) => ({ id, nome, voz, col: 2, extra: true })),
 ];
 const rows = (s) => s.trim().split('\n').map((l) => l.split(' | '));
 const R = rows(TEXTOS), C = rows(CORES), norm = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 let atual = IDIOMAS[0], exact = new Map(), pats = [], cores = new Map();
 export const faltam = new Set(); // textos sem tradução, para conferência
 
+/** Troca as tabelas para o idioma atual; o que faltar num idioma extra aparece em inglês. */
 function compile() {
-  exact = new Map(); pats = []; cores = new Map(C.map((r) => [norm(r[0]), r[atual.col]]));
+  const x = atual.dic, em = (r) => x?.default[r[0]] ?? r[atual.col];
+  exact = new Map(); pats = []; cores = new Map(C.map((r, i) => [norm(r[0]), x?.cores[i] ?? r[atual.col]]));
+  if (x) for (const [k, v] of Object.entries(x.default)) if (!k.includes('{')) exact.set(k, v);
   for (const r of R) {
-    if (!r[0].includes('{')) { exact.set(r[0], r[atual.col]); continue; }
+    if (!r[0].includes('{')) { exact.set(r[0], em(r)); continue; }
     const kinds = {}, order = []; const re = r[0].split(/(\{[tlcn]?\d\})/).map((p) => { const m = p.match(/^\{([tlcn]?)(\d)\}$/); if (!m) return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); kinds[m[2]] = m[1]; order.push(m[2]); return m[1] === 'n' ? '(\\d+)' : '([^]+?)'; }).join('');
-    pats.push({ re: new RegExp(`^${re}$`), kinds, order, out: r[atual.col], w: r[0].replace(/\{.*?\}/g, '').length });
+    pats.push({ re: new RegExp(`^${re}$`), kinds, order, out: em(r), w: r[0].replace(/\{.*?\}/g, '').length });
   }
   pats.sort((a, b) => b.w - a.w); // o mais específico primeiro
 }
@@ -48,7 +53,11 @@ function varre(n) {
 }
 new MutationObserver((l) => { for (const m of l) { if (m.type === 'childList') m.addedNodes.forEach(varre); else if (m.type === 'characterData') texto(m.target); else atributos(m.target); } }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATR });
 
-export function usar(id) { atual = IDIOMAS.find((x) => x.id === id) || IDIOMAS[0]; compile(); document.documentElement.lang = atual.voz; varre(document.body); }
+const aplica = () => { compile(); document.documentElement.lang = atual.voz; document.body.dir = atual.id === 'ar' ? 'rtl' : 'ltr'; varre(document.body); };
+export function usar(id) {
+  const x = atual = IDIOMAS.find((x) => x.id === id) || IDIOMAS[0]; aplica(); if (!x.extra || x.dic) return Promise.resolve();
+  return import(`./idiomas/${x.id}.js`).then((m) => { x.dic = m; if (atual === x) aplica(); }, (e) => console.error('idioma', x.id, e));
+}
 
 // ---------- escolha ----------
 /** Todos os nomes de cada idioma nas línguas do jogo: “espanhol”, “español”, “Spanish”, “espagnol”. */

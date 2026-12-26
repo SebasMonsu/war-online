@@ -1,18 +1,25 @@
 // Dados do tabuleiro, usados tanto pelo servidor quanto pelo navegador.
 export const CONTINENTS = {
-  an: { name: 'América do Norte', bonus: 5 },
-  as: { name: 'América do Sul', bonus: 2 },
-  eu: { name: 'Europa', bonus: 5 },
-  af: { name: 'África', bonus: 3 },
-  asia: { name: 'Ásia', bonus: 7 },
-  oc: { name: 'Oceania', bonus: 2 },
+  an: { name: 'América do Norte', bonus: 5, cor: '#96590a' },
+  as: { name: 'América do Sul', bonus: 2, cor: '#23713a' },
+  eu: { name: 'Europa', bonus: 5, cor: '#2757a8' },
+  af: { name: 'África', bonus: 3, cor: '#7d4320' },
+  asia: { name: 'Ásia', bonus: 7, cor: '#a12c24' },
+  oc: { name: 'Oceania', bonus: 2, cor: '#6b3a96' },
   // regiões do mapa do Egito
-  delta: { name: 'Delta do Nilo', bonus: 5 },
-  medio: { name: 'Médio Egito', bonus: 4 },
-  alto: { name: 'Alto Egito', bonus: 4 },
-  oeste: { name: 'Deserto Ocidental', bonus: 7 },
-  vermelho: { name: 'Mar Vermelho', bonus: 3 },
-  sinai: { name: 'Sinai', bonus: 2 },
+  delta: { name: 'Baixo Egito', bonus: 5, cor: '#2b7038' },
+  medio: { name: 'Médio Egito', bonus: 4, cor: '#866000' },
+  alto: { name: 'Alto Egito', bonus: 4, cor: '#a13a22' },
+  oeste: { name: 'Deserto Líbico', bonus: 7, cor: '#8c5220' },
+  vermelho: { name: 'Mar Vermelho', bonus: 3, cor: '#8a2f5f' },
+  sinai: { name: 'Sinai', bonus: 2, cor: '#1f5f8c' },
+  // continentes do mapa do Mundo Antigo
+  a_eu: { name: 'Europa', bonus: 5, cor: '#2757a8' },
+  a_eg: { name: 'Egito', bonus: 4, cor: '#866000' },
+  a_af: { name: 'África', bonus: 4, cor: '#7d4320' },
+  a_op: { name: 'Oriente Próximo', bonus: 4, cor: '#a12c24' },
+  a_ac: { name: 'Ásia Central', bonus: 4, cor: '#6b3a96' },
+  a_eo: { name: 'Extremo Oriente', bonus: 6, cor: '#23713a' },
 };
 
 const T = {
@@ -22,12 +29,20 @@ const T = {
   af: { argelia: 'Argélia', egito: 'Egito', sudao: 'Sudão', congo: 'Congo', africa_sul: 'África do Sul', madagascar: 'Madagascar' },
   asia: { oriente_medio: 'Oriente Médio', aral: 'Aral', omsk: 'Omsk', dudinka: 'Dudinka', siberia: 'Sibéria', tchita: 'Tchita', vladivostok: 'Vladivostok', mongolia: 'Mongólia', china: 'China', india: 'Índia', japao: 'Japão', vietna: 'Vietnã' },
   oc: { sumatra: 'Sumatra', borneo: 'Borneo', nova_guine: 'Nova Guiné', australia: 'Austrália' },
-  delta: { alexandria: 'Alexandria', damanhur: 'Damanhur', roseta: 'Roseta', tanta: 'Tanta', mansura: 'Mansura', damieta: 'Damieta', zagazig: 'Zagazig', porto_said: 'Porto Said' },
-  medio: { gize: 'Gizé', cairo: 'Cairo', faium: 'Faium', beni_suef: 'Beni Suef', minia: 'Minia', assiut: 'Assiut' },
-  alto: { sohag: 'Sohag', qena: 'Qena', luxor: 'Luxor', edfu: 'Edfu', assua: 'Assuã', abu_simbel: 'Abu Simbel' },
-  oeste: { marsa_matruh: 'Marsa Matruh', el_alamein: 'El Alamein', siwa: 'Siwa', qattara: 'Qattara', bahariya: 'Bahariya', grande_areal: 'Grande Mar de Areia', farafra: 'Farafra', dakhla: 'Dakhla', kharga: 'Kharga', gilf_kebir: 'Gilf Kebir', toshka: 'Toshka' },
-  vermelho: { ain_sokhna: 'Ain Sokhna', ras_gharib: 'Ras Gharib', hurghada: 'Hurghada', quseir: 'Quseir', marsa_alam: 'Marsa Alam', berenice: 'Berenice' },
-  sinai: { el_arish: 'El Arish', suez: 'Suez', nekhel: 'Nekhel', santa_catarina: 'Santa Catarina', sharm: 'Sharm el-Sheikh' },
+// nomes da época dos faraós; os ids são do lugar de hoje
+  delta: { alexandria: 'Racótis', damanhur: 'Náucratis', roseta: 'Buto', tanta: 'Sais', mansura: 'Mendes', damieta: 'Sebenitos', zagazig: 'Bubástis', porto_said: 'Tânis' },
+  medio: { gize: 'Gizé', cairo: 'Mênfis', faium: 'Crocodilópolis', beni_suef: 'Heracleópolis', minia: 'Hermópolis', assiut: 'Licópolis' },
+  alto: { sohag: 'Abidos', qena: 'Dendera', luxor: 'Tebas', edfu: 'Edfu', assua: 'Elefantina', abu_simbel: 'Abu Simbel' },
+  oeste: { marsa_matruh: 'Paretônio', el_alamein: 'Tjehenu', siwa: 'Oráculo de Amon', qattara: 'Tjemehu', bahariya: 'Oásis do Norte', grande_areal: 'Mar de Areia', farafra: 'Oásis da Vaca', dakhla: 'Mut', kharga: 'Hibis', gilf_kebir: 'Yam', toshka: 'Núbia' },
+  vermelho: { ain_sokhna: 'Porto de Quéops', ras_gharib: 'Deserto Oriental', hurghada: 'Monte Pórfiro', quseir: 'Hamamat', marsa_alam: 'Minas de Ouro', berenice: 'Berenice' },
+  sinai: { el_arish: 'Caminho de Hórus', suez: 'Pitom', nekhel: 'Terra dos Shasu', santa_catarina: 'Minas de Turquesa', sharm: 'Monte Sinai' },
+  // o mundo no tempo das pirâmides, por volta de 2550 a.C.
+  a_eu: { albion: 'Albion', escandinavia: 'Escandinávia', galia: 'Gália', iberia: 'Ibéria', germania: 'Germânia', italia: 'Itália', egeu: 'Egeu', estepes: 'Estepes' },
+  a_eg: { libia: 'Líbia', siwa_a: 'Siwa', menfis: 'Mênfis', tebas: 'Tebas', nubia: 'Núbia', sinai: 'Sinai' },
+  a_af: { atlas: 'Atlas', saara: 'Saara', sahel: 'Sahel', congo_a: 'Congo', punt: 'Punt', grandes_lagos: 'Grandes Lagos', kalahari: 'Kalahari' },
+  a_op: { anatolia: 'Anatólia', canaa: 'Canaã', sumeria: 'Suméria', arabia: 'Arábia', magan: 'Magan', elam: 'Elam' },
+  a_ac: { harappa: 'Harappa', deca: 'Decã', ganges: 'Ganges', bactria: 'Báctria', altai: 'Altai', urais: 'Urais' },
+  a_eo: { rio_amarelo: 'Rio Amarelo', yangtze: 'Rio Yangtzé', mongolia_a: 'Mongólia', siberia_a: 'Sibéria', jomon: 'Jomon', manchuria: 'Manchúria', mekong: 'Mekong', insulindia: 'Insulíndia', australia_a: 'Austrália' },
 };
 
 export const TERR = {};
@@ -63,18 +78,30 @@ nekhel-suez porto_said-suez porto_said-zagazig qattara-siwa qena-ras_gharib ras_
 santa_catarina-sharm santa_catarina-suez`
   .split(/\s+/).map((s) => s.split('-'));
 
+const LINKS_ANTIGO = `albion-escandinavia albion-galia altai-bactria altai-ganges altai-mongolia_a altai-rio_amarelo altai-siberia_a altai-urais anatolia-canaa
+anatolia-egeu anatolia-estepes anatolia-sumeria arabia-magan arabia-nubia arabia-punt arabia-sinai arabia-sumeria atlas-iberia atlas-italia
+atlas-libia atlas-saara australia_a-insulindia bactria-elam bactria-estepes bactria-harappa bactria-urais canaa-sinai canaa-sumeria congo_a-kalahari
+congo_a-nubia congo_a-sahel deca-ganges deca-harappa deca-insulindia egeu-estepes egeu-germania egeu-italia egeu-menfis elam-harappa elam-magan
+elam-sumeria escandinavia-estepes escandinavia-germania estepes-urais galia-germania galia-iberia galia-italia ganges-harappa ganges-mekong
+ganges-rio_amarelo ganges-yangtze germania-italia grandes_lagos-kalahari grandes_lagos-nubia grandes_lagos-punt harappa-magan insulindia-mekong
+italia-libia jomon-manchuria jomon-rio_amarelo libia-saara libia-siwa_a magan-punt manchuria-mongolia_a manchuria-rio_amarelo manchuria-siberia_a
+mekong-yangtze menfis-sinai menfis-siwa_a menfis-tebas mongolia_a-rio_amarelo mongolia_a-siberia_a nubia-punt nubia-siwa_a nubia-tebas
+rio_amarelo-yangtze saara-sahel saara-siwa_a sahel-siwa_a sinai-sumeria sinai-tebas siwa_a-tebas`
+  .split(/\s+/).map((s) => s.split('-'));
+
 const doMapa = (conts) => conts.flatMap((c) => Object.keys(T[c]));
 /** Mapas do jogo. Os nomes de territórios e continentes não se repetem entre eles. `objs`: pares de continentes dos objetivos (1 = e mais um à escolha), só os das cartas do jogo de verdade; o Egito não tem continentes, então usa as cartas de territórios e de destruir um exército. */
 export const MAPAS = {
   mundo: { id: 'mundo', name: 'Mundo', conts: ['an', 'as', 'eu', 'af', 'asia', 'oc'], links: LINKS_MUNDO, objs: [['eu', 'oc', 1], ['asia', 'as'], ['eu', 'as', 1], ['asia', 'af'], ['an', 'af'], ['an', 'oc']], arq: ['/assets/map.json', '/assets/world.jpg', '/assets/edge.jpg'], foto: '/assets/mini-mundo.jpg' },
-  egito: { id: 'egito', name: 'Egito', regiao: true, conts: ['delta', 'medio', 'alto', 'oeste', 'vermelho', 'sinai'], links: LINKS_EGITO, objs: [], arq: ['/assets/egito.json', '/assets/egito.jpg', '/assets/egito-borda.jpg'], foto: '/assets/mini-egito.jpg' },
+  egito: { id: 'egito', name: 'Egito Antigo', regiao: true, antigo: true, conts: ['delta', 'medio', 'alto', 'oeste', 'vermelho', 'sinai'], links: LINKS_EGITO, objs: [], arq: ['/assets/egito.json', '/assets/egito.jpg', '/assets/egito-borda.jpg'], foto: '/assets/mini-egito.jpg' },
+  antigo: { id: 'antigo', name: 'Mundo Antigo', antigo: true, conts: ['a_eu', 'a_eg', 'a_af', 'a_op', 'a_ac', 'a_eo'], links: LINKS_ANTIGO, objs: [], arq: ['/assets/antigo.json', '/assets/antigo.jpg', '/assets/antigo-borda.jpg'], foto: '/assets/mini-antigo.jpg' },
 };
 for (const m of Object.values(MAPAS)) m.ids = doMapa(m.conts);
 /** Territórios e ligações do mapa-múndi. */
 export const IDS = MAPAS.mundo.ids, LINKS = LINKS_MUNDO;
 
 export const NEIGH = Object.fromEntries(Object.keys(TERR).map((i) => [i, []]));
-for (const [a, b] of [...LINKS_MUNDO, ...LINKS_EGITO]) { NEIGH[a].push(b); NEIGH[b].push(a); }
+for (const [a, b] of [...LINKS_MUNDO, ...LINKS_EGITO, ...LINKS_ANTIGO]) { NEIGH[a].push(b); NEIGH[b].push(a); }
 
 export const contTerrs = (c) => Object.keys(T[c]);
 

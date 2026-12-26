@@ -122,12 +122,25 @@ test('mapa do Egito: 42 territórios ligados, sem Malvinas, e os robôs terminam
     while (g.phase !== 'over' && k++ < 60000) { g.act(g.turn, botAction(g, mem)); if (g.flush().some((e) => e.k === 'turn')) mem = {}; } assert.equal(g.phase, 'over', `n ${n} semente ${s}`); R += g.round; }
   console.log(`# Egito: média de ${(R / 18).toFixed(1)} rodadas`);
 });
+test('mapa do Mundo Antigo: 42 territórios ligados, sem Malvinas, e os robôs terminam', () => {
+  const M = MAPAS.antigo; assert.equal(M.ids.length, 42); assert.equal(new Set([...M.ids, ...MAPAS.egito.ids, ...IDS]).size, 126);
+  assert.equal(new Set(M.links.map((l) => [...l].sort().join())).size, M.links.length);
+  for (const [a, b] of M.links) assert.ok(M.ids.includes(a) && M.ids.includes(b), a + '-' + b);
+  const seen = new Set(['menfis']), q = ['menfis']; while (q.length) for (const x of NEIGH[q.pop()]) if (!seen.has(x)) { seen.add(x); q.push(x); } assert.equal(seen.size, 42);
+  const J = JSON.parse(fs.readFileSync(new URL('../public/assets/antigo.json', import.meta.url))); assert.deepEqual(Object.keys(J.terr).sort(), [...M.ids].sort());
+  assert.equal(Object.values(M.ids.map(cardShape).reduce((o, s) => ({ ...o, [s]: (o[s] || 0) + 1 }), {})).join(), '14,14,14');
+  let R = 0; for (const n of [2, 3, 6]) for (let s = 1; s <= 6; s++) {
+    let x = s * 7919 + n; const g = new Game(Array.from({ length: n }, (_, i) => ({ id: i, name: 'R' + i, color: Object.keys(COLORS)[i], bot: true })), { map: 'antigo', rnd: (k) => { x = (x * 1103515245 + 12345) & 0x7fffffff; return Math.floor(x / 0x7fffffff * k * .999999); } }); let mem = {}, k = 0;
+    assert.equal(g.view(0).map, 'antigo'); assert.deepEqual(Object.keys(g.t).sort(), [...M.ids].sort());
+    while (g.phase !== 'over' && k++ < 60000) { g.act(g.turn, botAction(g, mem)); if (g.flush().some((e) => e.k === 'turn')) mem = {}; } assert.equal(g.phase, 'over', `n ${n} semente ${s}`); R += g.round; }
+  console.log(`# Mundo Antigo: média de ${(R / 18).toFixed(1)} rodadas`);
+});
 
 test('objetivos: só as cartas enviadas, e cada um vê só o seu', () => {
   const cartas = new Set(['cont:eu,oc+', 'cont:asia,as', 'cont:eu,as+', 'cont:asia,af', 'cont:an,af', 'cont:an,oc', 'many:24', 'two:18']), nome = (o) => (o.k === 'cont' ? `cont:${o.c}${o.extra ? '+' : ''}` : `${o.k}:${o.n}`);
-  for (const map of ['mundo', 'egito']) for (const n of [2, 3, 6, 10]) for (let s = 1; s < 40; s++) {
+  for (const map of ['mundo', 'egito', 'antigo']) for (const n of [2, 3, 6, 10]) for (let s = 1; s < 40; s++) {
     const g = mk(n, s, { map, openObjectives: false });
-    g.p.forEach((p, i) => { const o = p.obj; if (o.k === 'kill') { assert.ok(n > 2); assert.notEqual(o.who, i); } else assert.ok(cartas.has(nome(o)), nome(o)); if (map === 'egito') assert.notEqual(o.k, 'cont'); assert.ok(!g.met(i)); });
+    g.p.forEach((p, i) => { const o = p.obj; if (o.k === 'kill') { assert.ok(n > 2); assert.notEqual(o.who, i); } else assert.ok(cartas.has(nome(o)), nome(o)); if (map !== 'mundo') assert.notEqual(o.k, 'cont'); assert.ok(!g.met(i)); });
     for (let i = -1; i < n; i++) g.view(i).p.forEach((p, k) => assert.equal(!!p.obj, k === i));
   }
 });
@@ -146,4 +159,11 @@ test('mover tropas de um continente a outro', () => {
   const g = mk(3, 5); setAll(g, 1, 3); g.t.brasil = { o: 0, n: 5 }; g.t.japao = { o: 0, n: 1 }; g.turn = 0; g.round = 2; g.beginTurn(); g.pool = { any: 0 }; g.flush(); g.phase = 'move';
   g.act(0, { a: 'move', from: 'brasil', to: 'japao', n: 4 }); assert.equal(g.t.japao.n, 5); assert.equal(g.t.brasil.n, 1); assert.equal(g.flush().find((e) => e.k === 'march').longe, true);
   assert.throws(() => g.act(0, { a: 'move', from: 'japao', to: 'brasil', n: 4 })); assert.throws(() => g.act(0, { a: 'move', from: 'brasil', to: 'peru', n: 1 }));
+});
+
+test('níveis dos robôs: o difícil ganha do médio, e o médio do fácil', async () => {
+  const { botAction, NIVEIS, chance } = await import('../game/bot.js'); assert.deepEqual(NIVEIS, ['facil', 'medio', 'dificil']);
+  assert.ok(Math.abs(chance(2, 1)[0] - 15 / 36) < 1e-9); assert.ok(chance(10, 3)[0] > .8); assert.ok(chance(3, 10)[0] < .05);
+  const duelo = (a, b, n) => { let w = 0; for (let k = 0; k < n; k++) { const lv = [0, 1, 2, 3].map((i) => (i === k % 4 ? a : b)), g = new Game(lv.map((x, i) => ({ id: i, name: x + i, color: Object.keys(COLORS)[i], bot: true })), { openObjectives: false }); let mem = {}, t = -1; while (g.phase !== 'over' && g.round < 300) { const u = g.round * 100 + g.turn; if (u !== t) { t = u; mem = {}; } g.act(g.turn, botAction(g, mem, lv[g.turn])); } if (g.winner != null && lv[g.winner] === a) w++; } return w / n; };
+  assert.ok(duelo('medio', 'facil', 24) > .6); assert.ok(duelo('dificil', 'medio', 120) > .29); // com quatro jogadores, o justo seria 25%
 });

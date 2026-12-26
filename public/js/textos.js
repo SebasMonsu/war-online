@@ -54,7 +54,7 @@ Traduzir a voz e a conversa para o meu idioma | Traducir la voz y el chat a mi i
 Ler a tradução em voz alta | Leer la traducción en voz alta | Read the translation aloud | Lire la traduction à voix haute | Übersetzung laut vorlesen
 Câmera acompanha as batalhas | La cámara sigue las batallas | Camera follows battles | La caméra suit les batailles | Kamera folgt den Kämpfen
 Tremor da câmera na vitória | Temblor de la cámara en la victoria | Camera shake on victory | Secousse de la caméra à la victoire | Kamera wackelt beim Sieg
-Botão Atacar luta até o fim, sem parar a cada rodada de dados | El botón Atacar pelea hasta el final, sin parar en cada tirada | The Attack button fights to the end, without stopping after each roll | Le bouton Attaquer combat jusqu'au bout, sans s'arrêter à chaque lancer | „Angreifen“ kämpft bis zum Ende, ohne nach jedem Wurf anzuhalten
+Atacar até o fim | Atacar hasta el final | Attack to the end | Attaquer jusqu’au bout | Bis zum Ende angreifen
 Qualidade gráfica | Calidad gráfica | Graphics quality | Qualité graphique | Grafikqualität
 Automática | Automática | Automatic | Automatique | Automatisch
 Alta | Alta | High | Haute | Hoch
@@ -392,61 +392,110 @@ Fichas redondas | Fichas redondas | Round tokens | Jetons ronds | Runde Spielste
 Mapa | Mapa | Map | Carte | Karte
 Mundo | Mundo | World | Monde | Welt
 Instalar o jogo | Instalar el juego | Install the game | Installer le jeu | Spiel installieren
-Bônus por região, no mapa do Egito | Bono por región, en el mapa de Egipto | Region bonus, on the Egypt map | Bonus par région, sur la carte d'Égypte | Regionsbonus auf der Ägypten-Karte
+Bônus por região, no mapa do Egito Antigo | Bono por región, en el mapa del Antiguo Egipto | Region bonus, on the Ancient Egypt map | Bonus par région, sur la carte de l’Égypte antique | Regionsbonus auf der Karte Altes Ägypten
 E mais uma região inteira, qualquer uma que você quiser. | Y una región entera más, la que tú quieras. | Plus one more whole region, any one you like. | Et une autre région entière, celle que tu veux. | Und noch eine ganze Region, egal welche.
 Você domina a região inteira: +{1} exércitos por rodada | Dominas la región entera: +{1} ejércitos por ronda | You control the whole region: +{1} armies per round | Tu domines toute la région : +{1} armées par manche | Du beherrschst die ganze Region: +{1} Armeen pro Runde
 {0} domina a região inteira: +{1} exércitos por rodada | {0} domina la región entera: +{1} ejércitos por ronda | {0} controls the whole region: +{1} armies per round | {0} domine toute la région : +{1} armées par manche | {0} beherrscht die ganze Region: +{1} Armeen pro Runde
 O que falta é bônus de região: coloque dentro dela. | Lo que falta es el bono de región: colócalo dentro de ella. | What's left is a region bonus: place it inside that region. | Il reste le bonus de région : place-le dans cette région. | Der Rest ist ein Regionsbonus: Setze ihn innerhalb der Region.
 Os exércitos que faltam são o bônus de uma região: coloque-os dentro dela. | Los ejércitos que faltan son el bono de una región: colócalos dentro de ella. | The remaining armies are a region bonus: place them inside it. | Les armées restantes sont un bonus de région : place-les dedans. | Die übrigen Armeen sind ein Regionsbonus: Setze sie dort hinein.
 Conquistar {t0} e {t1} e mais uma região à sua escolha. | Conquistar {t0} y {t1} y una región más a tu elección. | Conquer {t0} and {t1} plus one more region of your choice. | Conquérir {t0} et {t1}, plus une région au choix. | Erobere {t0} und {t1} und noch eine Region deiner Wahl.
-Delta do Nilo | Delta del Nilo | Nile Delta | Delta du Nil | Nildelta
+Egito Antigo | Antiguo Egipto | Ancient Egypt | Égypte antique | Altes Ägypten
+Baixo Egito | Bajo Egipto | Lower Egypt | Basse-Égypte | Unterägypten
 Médio Egito | Egipto Medio | Middle Egypt | Moyenne-Égypte | Mittelägypten
 Alto Egito | Alto Egipto | Upper Egypt | Haute-Égypte | Oberägypten
-Deserto Ocidental | Desierto Occidental | Western Desert | Désert occidental | Westliche Wüste
+Deserto Líbico | Desierto Líbico | Libyan Desert | Désert libyque | Libysche Wüste
 Mar Vermelho | Mar Rojo | Red Sea | Mer Rouge | Rotes Meer
 Sinai | Sinaí | Sinai | Sinaï | Sinai
-Alexandria | Alejandría | Alexandria | Alexandrie | Alexandria
-Damanhur | Damanhur | Damanhur | Damanhour | Damanhur
-Roseta | Rosetta | Rosetta | Rosette | Rosette
-Tanta | Tanta | Tanta | Tanta | Tanta
-Mansura | Mansura | Mansoura | Mansourah | Mansura
-Damieta | Damieta | Damietta | Damiette | Damiette
-Zagazig | Zagazig | Zagazig | Zagazig | Zagazig
-Porto Said | Puerto Saíd | Port Said | Port-Saïd | Port Said
+Racótis | Racotis | Rhacotis | Rhakotis | Rhakotis
+Náucratis | Náucratis | Naucratis | Naucratis | Naukratis
+Buto | Buto | Buto | Bouto | Buto
+Sais | Sais | Sais | Saïs | Sais
+Mendes | Mendes | Mendes | Mendès | Mendes
+Sebenitos | Sebenitos | Sebennytos | Sebennytos | Sebennytos
+Bubástis | Bubastis | Bubastis | Bubastis | Bubastis
+Tânis | Tanis | Tanis | Tanis | Tanis
 Gizé | Guiza | Giza | Gizeh | Gizeh
-Cairo | El Cairo | Cairo | Le Caire | Kairo
-Faium | Fayún | Faiyum | Fayoum | Fayyum
-Beni Suef | Beni Suef | Beni Suef | Beni Souef | Beni Suef
-Minia | Minia | Minya | Minya | Minya
-Assiut | Asiut | Asyut | Assiout | Assiut
-Sohag | Sohag | Sohag | Sohag | Sohag
-Qena | Qena | Qena | Qena | Qina
-Luxor | Luxor | Luxor | Louxor | Luxor
+Mênfis | Menfis | Memphis | Memphis | Memphis
+Crocodilópolis | Cocodrilópolis | Crocodilopolis | Crocodilopolis | Krokodilopolis
+Heracleópolis | Heracleópolis | Heracleopolis | Héracléopolis | Herakleopolis
+Hermópolis | Hermópolis | Hermopolis | Hermopolis | Hermopolis
+Licópolis | Licópolis | Lycopolis | Lycopolis | Lykopolis
+Abidos | Abidos | Abydos | Abydos | Abydos
+Dendera | Dendera | Dendera | Dendérah | Dendera
+Tebas | Tebas | Thebes | Thèbes | Theben
 Edfu | Edfú | Edfu | Edfou | Edfu
-Assuã | Asuán | Aswan | Assouan | Assuan
+Elefantina | Elefantina | Elephantine | Éléphantine | Elephantine
 Abu Simbel | Abu Simbel | Abu Simbel | Abou Simbel | Abu Simbel
-Marsa Matruh | Marsa Matruh | Marsa Matruh | Marsa Matruh | Marsa Matruh
-El Alamein | El Alamein | El Alamein | El-Alamein | El Alamein
-Siwa | Siwa | Siwa | Siwa | Siwa
-Qattara | Qattara | Qattara | Qattara | Qattara
-Bahariya | Bahariya | Bahariya | Bahariya | Bahariya
-Grande Mar de Areia | Gran Mar de Arena | Great Sand Sea | Grande Mer de sable | Große Sandsee
-Farafra | Farafra | Farafra | Farafra | Farafra
-Dakhla | Dajla | Dakhla | Dakhla | Dachla
-Kharga | Jariyá | Kharga | Kharga | Charga
-Gilf Kebir | Gilf Kebir | Gilf Kebir | Gilf Kebir | Gilf Kebir
-Toshka | Toshka | Toshka | Toshka | Toshka
-Ain Sokhna | Ain Sojna | Ain Sokhna | Aïn Sokhna | Ain Suchna
-Ras Gharib | Ras Gharib | Ras Gharib | Ras Gharib | Ras Gharib
-Hurghada | Hurgada | Hurghada | Hurghada | Hurghada
-Quseir | Quseir | Quseir | Quseir | Quseir
-Marsa Alam | Marsa Alam | Marsa Alam | Marsa Alam | Marsa Alam
+Paretônio | Paretonio | Paraetonium | Paraetonium | Paraitonion
+Tjehenu | Tjehenu | Tjehenu | Tjéhénou | Tjehenu
+Oráculo de Amon | Oráculo de Amón | Oracle of Amun | Oracle d’Amon | Orakel des Amun
+Tjemehu | Tjemehu | Tjemehu | Tjéméhou | Tjemehu
+Oásis do Norte | Oasis del Norte | Northern Oasis | Oasis du Nord | Nördliche Oase
+Mar de Areia | Mar de Arena | Sea of Sand | Mer de sable | Sandmeer
+Oásis da Vaca | Oasis de la Vaca | Oasis of the Cow | Oasis de la Vache | Oase der Kuh
+Mut | Mut | Mut | Mout | Mut
+Hibis | Hibis | Hibis | Hibis | Hibis
+Yam | Yam | Yam | Yam | Jam
+Núbia | Nubia | Nubia | Nubie | Nubien
+Porto de Quéops | Puerto de Keops | Port of Khufu | Port de Khéops | Hafen des Cheops
+Deserto Oriental | Desierto Oriental | Eastern Desert | Désert oriental | Östliche Wüste
+Monte Pórfiro | Monte Pórfido | Porphyry Mountain | Mont Porphyre | Porphyrberg
+Hamamat | Hamamat | Hammamat | Hammamat | Hammamat
+Minas de Ouro | Minas de Oro | Gold Mines | Mines d’or | Goldminen
 Berenice | Berenice | Berenice | Bérénice | Berenike
-El Arish | El Arish | El Arish | El-Arich | Al-Arisch
-Suez | Suez | Suez | Suez | Sues
-Nekhel | Nejel | Nekhel | Nekhel | Nechel
-Santa Catarina | Santa Catalina | Saint Catherine | Sainte-Catherine | Katharinenkloster
-Sharm el-Sheikh | Sharm el-Sheij | Sharm el-Sheikh | Charm el-Cheikh | Scharm asch-Schaich
+Caminho de Hórus | Camino de Horus | Way of Horus | Chemin d’Horus | Horusweg
+Pitom | Pitom | Pithom | Pithom | Pithom
+Terra dos Shasu | Tierra de los Shasu | Land of the Shasu | Terre des Shasou | Land der Schasu
+Minas de Turquesa | Minas de Turquesa | Turquoise Mines | Mines de turquoise | Türkisminen
+Monte Sinai | Monte Sinaí | Mount Sinai | Mont Sinaï | Berg Sinai
+Mundo Antigo | Mundo Antiguo | Ancient World | Monde antique | Alte Welt
+Bônus por continente, no mapa do Mundo Antigo | Bono por continente, en el mapa del Mundo Antiguo | Continent bonus, on the Ancient World map | Bonus par continent, sur la carte du Monde antique | Kontinentbonus auf der Karte Alte Welt
+Oriente Próximo | Cercano Oriente | Near East | Proche-Orient | Vorderer Orient
+Ásia Central | Asia Central | Central Asia | Asie centrale | Zentralasien
+Extremo Oriente | Lejano Oriente | Far East | Extrême-Orient | Ferner Osten
+Albion | Albión | Albion | Albion | Albion
+Escandinávia | Escandinavia | Scandinavia | Scandinavie | Skandinavien
+Gália | Galia | Gaul | Gaule | Gallien
+Ibéria | Iberia | Iberia | Ibérie | Iberien
+Germânia | Germania | Germania | Germanie | Germanien
+Itália | Italia | Italy | Italie | Italien
+Egeu | Egeo | Aegean | Égée | Ägäis
+Estepes | Estepas | Steppes | Steppes | Steppen
+Líbia | Libia | Libya | Libye | Libyen
+Atlas | Atlas | Atlas | Atlas | Atlas
+Saara | Sáhara | Sahara | Sahara | Sahara
+Sahel | Sahel | Sahel | Sahel | Sahel
+Punt | Punt | Punt | Pount | Punt
+Grandes Lagos | Grandes Lagos | Great Lakes | Grands Lacs | Große Seen
+Kalahari | Kalahari | Kalahari | Kalahari | Kalahari
+Anatólia | Anatolia | Anatolia | Anatolie | Anatolien
+Canaã | Canaán | Canaan | Canaan | Kanaan
+Suméria | Sumeria | Sumer | Sumer | Sumer
+Arábia | Arabia | Arabia | Arabie | Arabien
+Magan | Magán | Magan | Magan | Magan
+Elam | Elam | Elam | Élam | Elam
+Harappa | Harappa | Harappa | Harappa | Harappa
+Decã | Decán | Deccan | Deccan | Dekkan
+Ganges | Ganges | Ganges | Gange | Ganges
+Báctria | Bactria | Bactria | Bactriane | Baktrien
+Altai | Altái | Altai | Altaï | Altai
+Urais | Urales | Urals | Oural | Ural
+Rio Amarelo | Río Amarillo | Yellow River | Fleuve Jaune | Gelber Fluss
+Rio Yangtzé | Río Yangtsé | Yangtze River | Yangzi Jiang | Jangtsekiang
+Jomon | Jomon | Jomon | Jomon | Jomon
+Manchúria | Manchuria | Manchuria | Mandchourie | Mandschurei
+Mekong | Mekong | Mekong | Mékong | Mekong
+Insulíndia | Insulindia | Maritime Southeast Asia | Insulinde | Insulinde
+Siwa | Siwa | Siwa | Siwa | Siwa
+Jogar contra robôs | Jugar contra robots | Play against robots | Jouer contre des robots | Gegen Roboter spielen
+Sem internet só dá para jogar contra robôs. | Sin internet solo se puede jugar contra robots. | Without internet you can only play against robots. | Sans internet, on ne peut jouer que contre des robots. | Ohne Internet kannst du nur gegen Roboter spielen.
+Dificuldade dos robôs | Dificultad de los robots | Robot difficulty | Difficulté des robots | Schwierigkeit der Roboter
+Fácil | Fácil | Easy | Facile | Leicht
+Médio | Medio | Medium | Moyen | Mittel
+Difícil | Difícil | Hard | Difficile | Schwer
+Ranking | Ranking | Ranking | Classement | Rangliste
+Lutas | Luchas | Battles | Combats | Kämpfe
+Esta partida roda neste aparelho, sem precisar de internet, e não entra no ranking. | Esta partida funciona en este dispositivo, sin necesitar internet, y no entra en el ranking. | This game runs on this device, needs no internet, and does not count in the ranking. | Cette partie se joue sur cet appareil, sans internet, et ne compte pas pour le classement. | Dieses Spiel läuft auf diesem Gerät, braucht kein Internet und zählt nicht für die Rangliste.
 Sudão | Sudán | Sudan | Soudan | Sudan
 África do Sul | Sudáfrica | South Africa | Afrique du Sud | Südafrika
 Oriente Médio | Medio Oriente | Middle East | Moyen-Orient | Naher Osten

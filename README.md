@@ -28,3 +28,11 @@ Dê dois cliques em `jogar.bat` (ou rode `npm start`) e abra http://localhost:37
 - Vitórias ficam em `data/stats.json` (`DATA_DIR` muda a pasta, `PORT` muda a porta)
 
 Mapa: Natural Earth, domínio público.
+
+## Robôs, sem internet e ranking
+
+- **Jogar contra robôs** roda inteiro no aparelho da pessoa (`public/js/main.js` usa `game/salas.js` dentro do navegador). Depois da primeira visita, `public/sw.js` deixa o jogo guardado e ele abre sem internet. Essas partidas não entram no ranking.
+- Os robôs têm três níveis (`game/bot.js`): fácil, médio e difícil.
+- O ranking fica em `data/stats.json`, com uma cópia por dia em `data/copias-ranking/`. No plano gratuito do Render o disco é apagado a cada reinício: lá ele precisa de um banco de dados externo.
+- Mapas: Mundo, Egito Antigo e Mundo Antigo (`tools/build-egito.js` e `tools/build-antigo.js` geram os arquivos).
+- Idiomas: 5 em `public/js/textos.js` e 13 em `public/js/idiomas/`. O teste `test/ranking-idiomas.test.js` avisa se faltar algum texto.

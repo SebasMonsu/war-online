@@ -28,6 +28,7 @@
       <input id="nome" maxlength="16" autocomplete="nickname" placeholder="Como os outros vão te ver" required>
       <fieldset><legend>Sua cor <output id="cornome"></output></legend><div class="cores" id="cores"></div></fieldset>
       <button class="go" id="criar" type="submit">Criar sala</button>
+      <button type="button" id="robos">Jogar contra robôs</button>
       <div class="ou">ou entre com o código de um amigo</div>
       <div class="row"><input id="codigo" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO" aria-label="Código da sala"><button type="button" id="entrar">Entrar</button></div>
       <p class="err" id="herr" role="alert"></p>
@@ -47,6 +48,7 @@
     <fieldset id="lopts"><legend>Mapa</legend><div id="omapa"></div><legend>Regras da sala</legend>
       <label class="sw"><input type="checkbox" id="ofast"><span>Ritmo acelerado, para quem já conhece o jogo</span></label>
       <label class="sel">Tempo por jogada <select id="otimer"><option value="60">1 minuto</option><option value="120">2 minutos</option><option value="180">3 minutos</option><option value="300">5 minutos</option><option value="600">10 minutos</option><option value="0">Sem limite</option></select></label>
+      <label class="sel">Dificuldade dos robôs <select id="onivel"><option value="facil">Fácil</option><option value="medio">Médio</option><option value="dificil">Difícil</option></select></label>
     </fieldset>
     <div class="row end"><button class="micb" data-mic>Microfone</button><button class="micb" data-trad hidden>Traduzir</button><button data-aula>Aprender a jogar</button><button data-leave>Sair</button><button class="go" id="start">Começar partida</button></div>
     <p class="hint" id="lwait"></p>
@@ -76,7 +78,6 @@
   <label class="sw"><input type="checkbox" data-cfg="ler"><span>Ler a tradução em voz alta</span></label>
   <label class="sw"><input type="checkbox" data-cfg="cam"><span>Câmera acompanha as batalhas</span></label>
   <label class="sw"><input type="checkbox" data-cfg="treme"><span>Tremor da câmera na vitória</span></label>
-  <label class="sw"><input type="checkbox" data-cfg="ate"><span>Botão Atacar luta até o fim, sem parar a cada rodada de dados</span></label>
   <label class="sel">Qualidade gráfica <select data-cfg="q"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></label>
   <div class="row end"><button data-idioma>Idioma</button><button data-open="ajuda">Regras</button><button data-leave>Sair da partida</button><button class="go" data-close>Pronto</button></div></dialog>
 <dialog id="idioma"><form><h2>Que idioma você quer falar?</h2><div class="row"><input autocomplete="off" spellcheck="false" placeholder="Escreva ou fale o nome do idioma" aria-label="Escreva ou fale o nome do idioma"><button type="button" class="go" data-ouvir>Falar</button></div><ul></ul><p class="hint" role="status"></p></form></dialog>

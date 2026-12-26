@@ -13,7 +13,7 @@ const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`, ex = (n) => plural(n, 'ex
 const Q = new URLSearchParams(location.search), prof = Q.get('p') || '';
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('war-' + k + prof)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('war-' + k + prof, JSON.stringify(v)); } catch {} } };
 let token = store.get('id'); if (!token) { token = [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, '0')).join(''); store.set('id', token); }
-const cfg = { som: true, peca: 'bonecos', cam: true, treme: !matchMedia('(prefers-reduced-motion:reduce)').matches, ate: false, trad: true, ler: true, q: 'auto', ...store.get('cfg', {}) };
+const cfg = { som: true, peca: 'bonecos', cam: true, treme: !matchMedia('(prefers-reduced-motion:reduce)').matches, trad: true, ler: true, q: 'auto', ...store.get('cfg', {}) };
 
 const B = new Board($('#view'), $('#labels')); B.nave = naveNeutra;
 let ws, room = null, meId = null, code = null, S = null, sel = null, dst = null, per = 1, amt = 1, waiting = false, running = false, deadline = null, queue = [], unread = 0, picked = [], opened = new Set(), speaking = {}, lastTurnSaid = null, winShown = false;
@@ -24,17 +24,28 @@ const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add
 
 // ---------- conexão ----------
 const tx = (d) => { if (ws?.readyState === 1) ws.send(JSON.stringify(d)); else toast('Sem conexão. Tentando reconectar…'); };
-let tries = 0;
+let tries = 0, local = false;
 function connect() {
-  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`); ws.binaryType = 'arraybuffer';
+  if (local) return;
+  const w = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`); ws.binaryType = 'arraybuffer';
   ws.onopen = () => { tries = 0; tx({ t: 'hello', token }); mandaIdioma(); const c = code || sessionStorage.getItem('war-sala' + prof), name = store.get('nome'); if (c && name) { rejoin = !code; tx({ t: 'join', code: c, name, color: store.get('cor') }); } };
-  ws.onmessage = ({ data }) => { if (typeof data !== 'string') { voice.recv(data); return; } const m = JSON.parse(data); on[m.t]?.(m); };
-  ws.onclose = () => { waiting = false; if (code) toast('A conexão caiu. Reconectando…'); setTimeout(connect, Math.min(8000, 500 * 2 ** tries++)); };
+  ws.onmessage = ({ data }) => { if (w !== ws) return; if (typeof data !== 'string') { voice.recv(data); return; } const m = JSON.parse(data); on[m.t]?.(m); };
+  ws.onclose = () => { if (w !== ws) return; waiting = false; if (code) toast('A conexão caiu. Reconectando…'); setTimeout(connect, Math.min(8000, 500 * 2 ** tries++)); };
 }
 let rejoin = false;
+/** Partida só contra robôs: a sala inteira roda aqui no aparelho, com as mesmas regras do servidor, e não precisa de internet. */
+async function soRobos() {
+  const name = $('#nome').value.trim(); $('#herr').textContent = ''; if (!name) { $('#herr').textContent = 'Escreva o seu nome primeiro.'; $('#nome').focus(); return; }
+  store.set('nome', name); snd.unlock(); const { criaSalas } = await import('/shared/salas.js'); if (local || code) return;
+  const { H } = criaSalas({ stats: { get: () => ({ wins: 0, ...on.me }), record() {}, top: () => [] }, tradutor: { usavel: false, liga() {}, traduz() {} }, LINGUAS: new Set() });
+  const aqui = { readyState: 1, send: (s) => setTimeout(() => { if (ws !== cano) return; const m = JSON.parse(s); on[m.t]?.(m); }) };
+  const cano = { readyState: 1, send(s) { if (typeof s !== 'string') return; const d = JSON.parse(s); try { H[d.t]?.(aqui, d); } catch (e) { aqui.send(JSON.stringify({ t: 'err', m: e.message })); } } };
+  const antes = ws; local = true; document.body.classList.add('local'); ws = cano; antes?.close();
+  tx({ t: 'hello', token }); tx({ t: 'create', name, color: cor }); tx({ t: 'opts', nivel: store.get('nivel', 'medio') }); tx({ t: 'bot' }); tx({ t: 'bot' });
+}
 const on = {
-  stats({ me, top }) { drawStats(me, top); },
-  joined(m) { const fresh = code !== m.code; code = m.code; meId = m.id; rejoin = false; sessionStorage.setItem('war-sala' + prof, code); if (fresh) $('#log').replaceChildren(); history.replaceState(null, '', `?sala=${code}${prof ? '&p=' + prof : ''}`); if (voice.on) tx({ t: 'mic', on: true }); },
+  stats({ me, top }) { if (!local) drawStats(me, top); },
+  joined(m) { const fresh = code !== m.code; code = m.code; meId = m.id; rejoin = false; if (!local) sessionStorage.setItem('war-sala' + prof, code); if (fresh) $('#log').replaceChildren(); if (!local) history.replaceState(null, '', `?sala=${code}${prof ? '&p=' + prof : ''}`); if (voice.on) tx({ t: 'mic', on: true }); },
   room(m) { room = m; if (!m.playing) { if (S) endGame(); show('lobby'); drawLobby(); } else if (S) drawPlayers(); if (!m.playing && !store.get('aula')) aula(); },
   game(m) { rolando = mao = null; document.body.classList.remove('rolando'); if (!S) startGame(); if (m.snap) { queue = []; lastTurnSaid = null; } waiting = false; deadline = m.dl == null ? null : Date.now() + m.dl; queue.push(m); pump(); },
   err({ m }) { waiting = false; if (rejoin) { rejoin = false; sessionStorage.removeItem('war-sala' + prof); return; } if (document.body.classList.contains('home')) $('#herr').textContent = m; else toast(m); bar(); },
@@ -57,7 +68,7 @@ const on = {
   },
   chat(m) { const h = m.color ? COLORS[m.color].hex : '#999'; log([el('i', { className: 'dot', style: `--h:${h};width:10px;height:10px;margin-right:5px` }), el('b', {}, m.name + ': '), m.text], 'ch'); if (m.n) $('#log').lastChild.dataset.n = m.n; if (m.id !== meId && !document.body.classList.contains('chat')) { unread++; $('#bchat b').textContent = unread; } },
 };
-function left() { code = null; room = null; sessionStorage.removeItem('war-sala' + prof); history.replaceState(null, '', prof ? '?p=' + prof : '/'); voice.clear(); drawMic(); if (S) endGame(); $$('dialog[open]').forEach((d) => d.close()); show('home'); }
+function left() { code = null; room = null; sessionStorage.removeItem('war-sala' + prof); history.replaceState(null, '', prof ? '?p=' + prof : '/'); voice.clear(); drawMic(); if (S) endGame(); $$('dialog[open]').forEach((d) => d.close()); show('home'); if (local) { local = false; ws = null; document.body.classList.remove('local'); connect(); } }
 function log(c, cls = '') { const l = $('#log'), stick = l.scrollHeight - l.scrollTop - l.clientHeight < 40; l.append(el('li', { className: cls }, ...[].concat(c))); while (l.children.length > 150) l.firstChild.remove(); if (stick) l.scrollTop = 1e9; }
 
 // ---------- voz ----------
@@ -81,14 +92,14 @@ let cor = store.get('cor', 'vermelho');
 function swatches(box, cur, taken, pick) { box.replaceChildren(...Object.entries(COLORS).map(([k, c]) => el('button', { type: 'button', style: `--h:${c.hex}`, title: c.name, 'aria-label': c.name, 'aria-pressed': k === cur, disabled: taken.includes(k) && k !== cur, onclick: () => pick(k) }))); }
 const homeCor = () => { swatches($('#cores'), cor, [], (k) => { cor = k; store.set('cor', k); snd.click(); homeCor(); }); $('#cornome').textContent = COLORS[cor].name; };
 $('#nome').value = store.get('nome', ''); $('#codigo').value = (Q.get('sala') || '').toUpperCase().slice(0, 5);
-const enter = (d) => { const name = $('#nome').value.trim(); $('#herr').textContent = ''; if (!name) { $('#herr').textContent = 'Escreva o seu nome primeiro.'; $('#nome').focus(); return; } store.set('nome', name); snd.unlock(); tx({ ...d, name, color: cor }); };
+const enter = (d) => { const name = $('#nome').value.trim(); $('#herr').textContent = ''; if (!name) { $('#herr').textContent = 'Escreva o seu nome primeiro.'; $('#nome').focus(); return; } store.set('nome', name); snd.unlock(); if (ws?.readyState !== 1 && !navigator.onLine) { $('#herr').textContent = 'Sem internet só dá para jogar contra robôs.'; return; } tx({ ...d, name, color: cor }); };
 $('#fhome').addEventListener('submit', (e) => { e.preventDefault(); if (document.activeElement === $('#codigo') && $('#codigo').value) join(); else enter({ t: 'create' }); });
 const join = () => { const c = $('#codigo').value.trim(); if (c.length < 5) { $('#herr').textContent = 'O código tem 5 letras ou números.'; $('#codigo').focus(); return; } enter({ t: 'join', code: c }); };
-$('#entrar').onclick = join;
+$('#entrar').onclick = join; $('#robos').onclick = soRobos;
 function drawStats(me, top) {
   $('#meu').replaceChildren(el('div', { className: 'wins' }, el('b', {}, String(me.wins)), el('span', {}, me.wins === 1 ? 'vitória sua' : 'vitórias suas')),
     el('dl', { className: 'nums' }, ...[['Partidas jogadas', me.games], ['Aproveitamento', me.games ? Math.round(me.wins / me.games * 100) + '%' : '–'], ['Maior sequência', me.best], ['Territórios conquistados', me.conq], ['Exércitos derrotados', me.won], ['Jogadores eliminados', me.killed]].flatMap(([a, b]) => [el('dt', {}, a), el('dd', {}, String(b))])));
-  $('#top').replaceChildren(top.length ? el('table', {}, el('caption', {}, 'Quem mais venceu'), el('tr', {}, el('th', {}, 'Nome'), el('th', {}, 'Vitórias'), el('th', {}, 'Partidas')), ...top.slice(0, 6).map((r) => el('tr', {}, el('td', {}, r.name), el('td', {}, String(r.wins)), el('td', {}, String(r.games))))) : el('p', { className: 'hint' }, 'Ninguém terminou uma partida ainda. A primeira vitória aparece aqui.'));
+  $('#top').replaceChildren(top.length ? el('table', {}, el('caption', {}, 'Ranking'), el('tr', {}, el('th', {}, 'Nome'), el('th', {}, 'Partidas'), el('th', {}, 'Lutas'), el('th', {}, 'Vitórias')), ...top.map((r) => el('tr', { className: r.eu ? 'eu' : '' }, el('td', { translate: false }, `${r.pos}. ${r.name}`), ...[r.games, r.lutas, r.wins].map((n) => el('td', {}, String(n)))))) : el('p', { className: 'hint' }, 'Ninguém terminou uma partida ainda. A primeira vitória aparece aqui.'));
   on.me = me;
 }
 // Quem abre por localhost convida com o link público, se o jogo estiver na internet.
@@ -100,17 +111,17 @@ $$('[data-aula]').forEach((b) => b.addEventListener('click', aula));
 function drawLobby() {
   const host = room.host === meId, me = room.m.find((x) => x.id === meId), pl = room.m.filter((x) => !x.watch);
   $('#code').textContent = room.code;
-  const hint = () => { $('#lhint').textContent = isLocal && !pubLink ? 'O jogo está aberto só neste computador. Para chamar amigos de longe, feche-o e abra pelo “jogar-online.bat”.' : 'Mande o convite ou o código. Quem entrar aparece aqui na hora.'; };
+  const hint = () => { $('#lhint').textContent = local ? 'Esta partida roda neste aparelho, sem precisar de internet, e não entra no ranking.' : isLocal && !pubLink ? 'O jogo está aberto só neste computador. Para chamar amigos de longe, feche-o e abra pelo “jogar-online.bat”.' : 'Mande o convite ou o código. Quem entrar aparece aqui na hora.'; };
   hint(); findLink().then(hint);
   $('#lista').replaceChildren(...room.m.map((x) => el('li', {}, el('i', { className: 'dot', style: `--h:${x.color ? COLORS[x.color].hex : '#555'}` }), el('b', {}, x.name + (x.id === meId ? ' (você)' : '')), el('small', {}, [x.bot ? 'Robô' : plural(x.wins, 'vitória', 'vitórias'), x.id === room.host && 'criou a sala', x.watch && 'assistindo', !x.on && 'reconectando'].filter(Boolean).join(' · ')), x.bot ? null : micIcon(x), host && x.id !== meId ? el('button', { onclick: () => tx({ t: 'kick', id: x.id }), 'aria-label': 'Remover ' + x.name }, 'Remover') : null)));
   swatches($('#cores2'), me?.color, pl.map((x) => x.color), (k) => { cor = k; store.set('cor', k); tx({ t: 'color', color: k }); });
   $('#addbot').hidden = !host; $('#addbot').disabled = pl.length >= Object.keys(COLORS).length; $('#lopts').disabled = !host;
   { const at = room.opts.map || 'mundo'; $('#omapa').replaceChildren(...Object.values(MAPAS).map((M) => el('button', { type: 'button', 'aria-pressed': M.id === at, onclick: () => { snd.click(); tx({ t: 'opts', map: M.id }); } }, el('img', { src: M.foto, alt: '', width: 320, height: 154 }), el('b', {}, M.name)))); }
-  $('#ofast').checked = room.opts.fast; $('#otimer').value = room.opts.timer;
+  $('#ofast').checked = room.opts.fast; $('#otimer').value = room.opts.timer; $('#onivel').value = room.opts.nivel || 'medio';
   $('#start').hidden = !host; $('#start').disabled = pl.length < 2; $('#lwait').textContent = host ? (pl.length < 2 ? 'Falta pelo menos mais um jogador: chame um amigo ou adicione um robô.' : '') : 'Esperando quem criou a sala começar a partida.';
 }
 $('#addbot').onclick = () => tx({ t: 'bot' }); $('#start').onclick = () => { snd.unlock(); tx({ t: 'start' }); };
-$('#ofast').onchange = (e) => tx({ t: 'opts', fast: e.target.checked }); $('#otimer').onchange = (e) => tx({ t: 'opts', timer: +e.target.value });
+$('#ofast').onchange = (e) => tx({ t: 'opts', fast: e.target.checked }); $('#otimer').onchange = (e) => tx({ t: 'opts', timer: +e.target.value }); $('#onivel').onchange = (e) => { store.set('nivel', e.target.value); tx({ t: 'opts', nivel: e.target.value }); };
 $('#convite').onclick = async () => { await findLink(); const u = `${pubLink || location.origin}/?sala=${room.code}`; try { await navigator.clipboard.writeText(`${tr(`Vem jogar War comigo! Código: ${room.code}`)}\n${u}`); toast('Convite copiado.'); } catch { prompt(tr('Copie o convite:'), u); } };
 $$('[data-leave]').forEach((b) => b.addEventListener('click', () => { b.closest('dialog')?.close(); if (S && S.phase !== 'over' && S.me >= 0) { $('#sair').showModal(); return; } tx({ t: 'leave' }); left(); }));
 $('#sairja').onclick = () => { tx({ t: 'leave' }); left(); };
@@ -212,7 +223,7 @@ const act = (x) => { if (waiting) return; waiting = true; tx({ t: 'act', x }); b
 const isMine = (t) => S.t[t]?.o === S.me, foes = (t) => NEIGH[t].filter((x) => !isMine(x)), pals = (t) => Object.keys(S.t).filter((x) => x !== t && isMine(x)); // dá para mover entre quaisquer países seus
 const canPlace = (t) => (S.pool[TERR[t].cont] || 0) + S.pool.any;
 function fixSel() { if (!mine() || S.pending) { sel = dst = null; return; } if (sel && !isMine(sel)) sel = dst = null; if (S.phase === 'attack') { if (S.front && sel !== S.front) { sel = S.front; dst = null; } if (sel && S.t[sel].n < 2) sel = dst = null; if (dst && isMine(dst)) { const t = dst; dst = null; if (S.t[t].n > 1 && foes(t).length && (!sel || !foes(sel).length)) sel = t; } } else if (S.phase === 'move') { if (sel && !S.movable[sel]) sel = dst = null; } else sel = dst = null; }
-let dice = 3; const go = () => { const m = Math.min(3, S.t[sel].n - 1); act({ a: 'attack', from: sel, to: dst, n: Math.min(dice, m), blitz: cfg.ate }); };
+let dice = 3; const go = (fim) => { const m = Math.min(3, S.t[sel].n - 1); act({ a: 'attack', from: sel, to: dst, n: Math.min(dice, m), blitz: fim === true }); };
 B.onPick = (t) => {
   if (!S || !t) return; if (running || !mine()) { look = look === t || t === 'malvinas' ? null : t; links(); } if (running && !mine()) return; if (!mine()) { if (t === 'malvinas') toast('As Malvinas são de quem tem a Argentina.'); return; }
   if (running || S.pending) return; snd.click();
@@ -277,7 +288,7 @@ function bar() {
     const a = sel && S.t[sel].n, d = dst && S.t[dst].n;
     put(sel && dst ? P(`${TERR[sel].name} (${a}) ataca ${TERR[dst].name} (${d})`, `Chance de conquistar indo até o fim: ${Math.round(chance(a, d) * 100)}%.${a > 2 ? ' Escolha quantos exércitos lutam.' : ''}`) : S.front ? P(`Continuar o ataque a partir de ${TERR[S.front].name}?`, 'Toque num país vermelho ligado a ele, ou passe.') : sel ? P(`${TERR[sel].name} ataca quem?`, 'Toque num país vermelho ligado a ele.') : P('Com qual país você quer atacar?', 'Toque num país seu que esteja piscando, ou passe.'),
       sel && dst && a > 2 ? el('div', { className: 'seg', role: 'group', 'aria-label': 'Exércitos no ataque' }, ...Array.from({ length: Math.min(3, a - 1) }, (_, i) => i + 1).map((n) => { const on = n === Math.min(dice, a - 1, 3); return el('button', { className: on ? 'on' : '', 'aria-pressed': on, title: `Atacar com ${ex(n)}`, onclick: () => { dice = n; bar(); } }, String(n)); })) : null,
-      bt(sel && dst ? btn('Atacar', go, true) : null, btn('Passar', next)));
+      bt(sel && dst ? btn('Atacar', () => go(), true) : null, sel && dst ? btn('Atacar até o fim', () => go(true)) : null, btn('Passar', next)));
   } else {
     if (sel && dst) { const o = el('output', {}, String(amt)), mx = S.movable[sel]; put(P(`De ${TERR[sel].name} para ${TERR[dst].name}`), mx > 1 ? el('input', { type: 'range', min: 1, max: mx, value: amt, 'aria-label': 'Quantos exércitos', oninput: (e) => { amt = +e.target.value; o.textContent = amt; } }) : null, o, bt(btn('Mover', () => { act({ a: 'move', from: sel, to: dst, n: amt }); sel = dst = null; }, true), btn('Cancelar', () => { sel = dst = null; draw(); }))); } else put(P(sel ? `Mover de ${TERR[sel].name} para onde?` : 'Quer mover tropas antes de terminar?', sel ? 'Toque em qualquer país seu, em verde. Os de longe vão de barco.' : 'Toque num território seu e depois em outro seu, mesmo de outro continente. Se não quiser, termine a vez.'), bt(btn('Terminar a vez', next, true)));
   }
@@ -292,7 +303,7 @@ const okTrade = () => { if (picked.length !== 3) return false; const s = picked.
 function openCards() { picked = []; drawCards(); if (!$('#cartas').open) $('#cartas').showModal(); }
 function drawCards() {
   const can = mine() && S.phase === 'reinforce' && !running; $('#chint').textContent = S.cards.length ? `Junte 3 figuras iguais ou 3 diferentes para receber ${ex(S.nextTrade)}. Se o território da carta for seu, ele ganha mais 2.${can ? '' : ' A troca é feita no começo da sua jogada.'}` : 'Cada território que você conquistar na sua jogada vale uma carta.';
-  $('#mao').replaceChildren(...S.cards.map((c) => el('button', { className: 'carta', 'aria-pressed': picked.includes(c), style: S.t[c]?.o === S.me ? 'border-color:#d8432b' : '', onclick: () => { picked = picked.includes(c) ? picked.filter((x) => x !== c) : [...picked, c].slice(-3); drawCards(); } }, TERR[c]?.name || 'Coringa', TERR[c] ? outline(c) : svg('0 0 24 24', FORM.coringa), svg('0 0 24 24', FORM[cardShape(c)], 'f'))));
+  $('#mao').replaceChildren(...S.cards.map((c) => el('button', { className: `carta${TERR[c] ? '' : ' curinga'}${S.t[c]?.o === S.me ? ' minha' : ''}`, 'aria-pressed': picked.includes(c), style: TERR[c] ? `--c:${CONTINENTS[TERR[c].cont].cor}` : '', onclick: () => { picked = picked.includes(c) ? picked.filter((x) => x !== c) : [...picked, c].slice(-3); drawCards(); } }, el('span', {}, TERR[c]?.name || 'Coringa'), TERR[c] ? outline(c) : svg('0 0 24 24', FORM.coringa), svg('0 0 24 24', FORM[cardShape(c)], `f ${cardShape(c)}`))));
   $('#trocar').disabled = !can || !okTrade(); $('#trocar').textContent = `Trocar por ${ex(S.nextTrade)}`;
 }
 $('#bcartas').onclick = openCards; $('#trocar').onclick = () => { act({ a: 'trade', cards: picked }); $('#cartas').close(); };
@@ -312,7 +323,7 @@ function applyCfg() { $$('[data-trad]').forEach((b) => { b.classList.toggle('on'
 $$('[data-cfg]').forEach((x) => { const k = x.dataset.cfg; x.type === 'checkbox' ? (x.checked = cfg[k]) : (x.value = cfg[k]); x.onchange = () => { cfg[k] = x.type === 'checkbox' ? x.checked : x.value; store.set('cfg', cfg); applyCfg(); mandaIdioma(); }; });
 $$('[data-open]').forEach((b) => b.addEventListener('click', () => { b.closest('dialog')?.close(); $('#' + b.dataset.open).showModal(); })); $$('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 { const h = (t, ...p) => [el('h3', {}, t), ...p.map((x) => el('p', {}, x))];
-  $('#regras').append(...h('Objetivo', 'Cada jogador recebe um objetivo. Só ele pode ver o seu, e quem cumprir primeiro vence. No fim da partida aparecem todos.'), ...h('Sua vez', 'Colocar: você recebe metade dos seus territórios em exércitos, no mínimo 3, mais o bônus dos continentes que dominar. Na primeira rodada só se colocam exércitos. Começa quem vem depois do último a receber território no sorteio.', 'Atacar: escolha um território seu com 2 ou mais exércitos e depois um inimigo ligado a ele por uma linha. Um exército sempre fica. Cada lado joga até 3 dados, comparados do maior para o menor. Empate é da defesa. Você escolhe se ataca com 1, 2 ou 3 exércitos. Ao conquistar, leva até 3 para lá e deixa pelo menos 1 na origem. Em cada vez há uma só linha de ataque: depois de conquistar, você só continua a partir do país novo, então com 3 seguem no máximo 2 e depois 1. Quando o ataque termina, só dá para mover.', 'Mover: leve tropas entre quaisquer territórios seus, até de um continente a outro. Cada exército anda uma vez.', 'Terminou sem querer? Aperte “Voltar à minha vez” antes que o próximo jogador faça alguma coisa.'), ...h('Bonecos', 'Cada boneco vale 1 exército e todos têm o mesmo tamanho. O número mostra quantos há no território.'), ...h('Islas Malvinas', 'São de quem tem a Argentina e contam como 1 território a mais. Ninguém pode atacá-las: para ficar com elas, tome a Argentina.'), ...h('Cartas', 'Cada território conquistado na jogada vale uma carta, entregue no fim dela. Três figuras iguais ou três diferentes viram exércitos. Com 5 cartas a troca é obrigatória. As trocas valem 4, 6, 8, 10, 12, 15 e depois 5 a mais a cada vez, contando as de todos.', 'Cada carta trocada de um território seu põe mais 2 exércitos nele.', 'Quem elimina um jogador fica com as cartas dele, até completar 5. Se passar, elas são sorteadas.'), ...Object.values(MAPAS).map((M) => el('table', {}, el('caption', {}, M.regiao ? 'Bônus por região, no mapa do Egito' : 'Bônus por continente'), ...contsDe(M.id).map(([, c]) => el('tr', {}, el('td', {}, c.name), el('td', {}, '+' + c.bonus))))), ...h('Câmera', 'Arraste para andar pelo mapa, role ou use dois dedos para aproximar, e arraste com o botão direito para inclinar.')); }
+  $('#regras').append(...h('Objetivo', 'Cada jogador recebe um objetivo. Só ele pode ver o seu, e quem cumprir primeiro vence. No fim da partida aparecem todos.'), ...h('Sua vez', 'Colocar: você recebe metade dos seus territórios em exércitos, no mínimo 3, mais o bônus dos continentes que dominar. Na primeira rodada só se colocam exércitos. Começa quem vem depois do último a receber território no sorteio.', 'Atacar: escolha um território seu com 2 ou mais exércitos e depois um inimigo ligado a ele por uma linha. Um exército sempre fica. Cada lado joga até 3 dados, comparados do maior para o menor. Empate é da defesa. Você escolhe se ataca com 1, 2 ou 3 exércitos. Ao conquistar, leva até 3 para lá e deixa pelo menos 1 na origem. Em cada vez há uma só linha de ataque: depois de conquistar, você só continua a partir do país novo, então com 3 seguem no máximo 2 e depois 1. Quando o ataque termina, só dá para mover.', 'Mover: leve tropas entre quaisquer territórios seus, até de um continente a outro. Cada exército anda uma vez.', 'Terminou sem querer? Aperte “Voltar à minha vez” antes que o próximo jogador faça alguma coisa.'), ...h('Bonecos', 'Cada boneco vale 1 exército e todos têm o mesmo tamanho. O número mostra quantos há no território.'), ...h('Islas Malvinas', 'São de quem tem a Argentina e contam como 1 território a mais. Ninguém pode atacá-las: para ficar com elas, tome a Argentina.'), ...h('Cartas', 'Cada território conquistado na jogada vale uma carta, entregue no fim dela. Três figuras iguais ou três diferentes viram exércitos. Com 5 cartas a troca é obrigatória. As trocas valem 4, 6, 8, 10, 12, 15 e depois 5 a mais a cada vez, contando as de todos.', 'Cada carta trocada de um território seu põe mais 2 exércitos nele.', 'Quem elimina um jogador fica com as cartas dele, até completar 5. Se passar, elas são sorteadas.'), ...Object.values(MAPAS).map((M) => el('table', {}, el('caption', {}, M.regiao ? 'Bônus por região, no mapa do Egito Antigo' : M.antigo ? 'Bônus por continente, no mapa do Mundo Antigo' : 'Bônus por continente'), ...contsDe(M.id).map(([, c]) => el('tr', {}, el('td', {}, c.name), el('td', {}, '+' + c.bonus))))), ...h('Câmera', 'Arraste para andar pelo mapa, role ou use dois dedos para aproximar, e arraste com o botão direito para inclinar.')); }
 $('#fchat').addEventListener('submit', (e) => { e.preventDefault(); const t = $('#msg').value.trim(); if (t) tx({ t: 'chat', text: t }); $('#msg').value = ''; });
 $$('[data-trad]').forEach((b) => { b.onclick = () => { cfg.trad = !cfg.trad; store.set('cfg', cfg); applyCfg(); mandaIdioma(); toast(cfg.trad ? 'Tradução ligada: tudo o que os outros falarem ou escreverem chega no seu idioma.' : 'Tradução desligada.'); }; });
 { let ped = null; const b = $('#instalar'); addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ped = e; b.hidden = false; }); addEventListener('appinstalled', () => { b.hidden = true; }); b.onclick = async () => { const p = ped; ped = null; b.hidden = true; await p?.prompt(); }; }
@@ -334,6 +345,12 @@ function poeIdioma(id) { usar(id); snd.setLang(idioma().voz); $$('[data-atual]')
 async function pedeIdioma(primeiro) { const id = await escolher((t, v) => { snd.setLang(v); snd.say(t); }, primeiro); store.set('idioma', id); poeIdioma(id); }
 $$('[data-idioma]').forEach((b) => b.addEventListener('click', () => { b.closest('dialog')?.close(); pedeIdioma(false); }));
 poeIdioma(store.get('idioma', 'pt'));
+
+// guarda o jogo no aparelho, para abrir sem internet
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then((r) => setTimeout(() => {
+  const l = [...performance.getEntriesByType('resource').map((e) => e.name), '/', ...['map', 'engine', 'bot', 'salas', 'sorte'].map((x) => `/shared/${x}.js`), ...Object.values(MAPAS).flatMap((m) => [...m.arq, m.foto]), ...(idioma().extra ? [`/js/idiomas/${idioma().id}.js`] : [])].map((u) => new URL(u, location.origin)).filter((u) => u.origin === location.origin && !['/link', '/ws', '/health'].includes(u.pathname)).map((u) => u.pathname);
+  r.active?.postMessage({ guarda: [...new Set(l)] });
+}, 4000)).catch((e) => console.warn('sem modo offline:', e.message));
 
 homeCor(); drawMic(); window.WAR = { faltam, tr, usar, B, get S() { return S; }, get busy() { return running; } }; // para depuração
 B.init((p) => $('#load').style.setProperty('--p', p * 100 + '%')).then(async () => { B.ups.add(orbit); applyCfg(); document.body.classList.remove('loading'); demo(); if (!store.get('idioma')) await pedeIdioma(true); connect(); }).catch((e) => { console.error(e); $('#load b').textContent = 'Este navegador não conseguiu abrir o tabuleiro 3D. Ative a aceleração por hardware ou tente outro navegador.'; });

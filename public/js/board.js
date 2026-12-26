@@ -7,7 +7,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { TERR, MAPAS, MALVINAS, contTerrs } from '/shared/map.js';
-import { mergedFigure, usaFicha } from './figures.js';
+import { mergedFigure, usaFicha, usaAntigo } from './figures.js';
+import { monumentos, barca } from './egito.js';
 import { FX } from './fx.js';
 import { Vida } from './vida.js';
 
@@ -51,7 +52,7 @@ export class Board {
     { const el = R.domElement, touch = () => { this.lastTouch = performance.now(); this.fly = null; }; let d = null; // só arrastar ou aproximar conta como mexer na câmera; clicar não
       el.addEventListener('pointerdown', (e) => { d = [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { d = null; }); el.addEventListener('pointermove', (e) => { if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 9) touch(); }); el.addEventListener('wheel', touch, { passive: true }); }
     this.composer = null; this.setQuality('alta'); this.resize(); this.home(0);
-    try { this.vida = new Vida(this); this.vida.barco = () => this.boat(); this.vida.mapa(ter); this.vida.liga(this.q !== 'baixa'); } catch (e) { console.error('enfeites:', e); this.vida = null; } // sem enfeites o jogo continua igual
+    try { this.vida = new Vida(this); this.vida.barco = () => this.boat(); this.vida.barca = barca; this.vida.mapa(ter); this.vida.liga(this.q !== 'baixa'); } catch (e) { console.error('enfeites:', e); this.vida = null; } // sem enfeites o jogo continua igual
     new ResizeObserver(() => this.resize()).observe(this.el);
     this.pointer(); progress(1);
     R.setAnimationLoop(() => this.frame());
@@ -60,7 +61,7 @@ export class Board {
   scenery(ter) {
     const S = this.s, { W, H } = this;
     this.wn = waves(); this.wn.repeat.set(15, 7);
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: ter, normalMap: this.wn, normalScale: new THREE.Vector2(.2, .2), roughness: .66, metalness: 0 }));
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: ter, normalMap: this.wn, normalScale: new THREE.Vector2(.17, .17), roughness: .6, metalness: 0 }));
     { const c = document.createElement('canvas'); c.width = c.height = 2; this.costa = { value: new THREE.CanvasTexture(c) }; this.uT = { value: 0 }; } // espuma que chega às praias em ondas
     sea.material.onBeforeCompile = (sh) => { sh.uniforms.uCosta = this.costa; sh.uniforms.uT = this.uT; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
  uniform sampler2D uCosta; uniform float uT; float hh(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}`)
@@ -91,7 +92,7 @@ export class Board {
     this.arrow(); for (const l of this.link) { fora(l.dark); fora(l.lit); } fora(this.landG); if (this.flag) fora(this.flag); if (this.deco) fora(this.deco); this.flag = this.cloth = this.deco = null;
     for (const k in this.lab) this.lab[k].d.remove();
     this.map = map; this.mapa = id; this.ids = MAPAS[id].ids; this.own = {}; this.n = {}; this.hi = {}; this.away = {}; this.spots = {}; this.pops = {}; this.hover = null; this.linkOn = undefined; this.saved = null;
-    this.sea.material.map = ter; this.rotas(); this.lands(ter, edge); this.makeLabels(); this.tags(); this.dirty = true;
+    this.sea.material.map = ter; this.rotas(); this.lands(ter, edge); this.makeLabels(); this.tags(); usaAntigo(!!MAPAS[id].antigo); this.men.geometry.dispose(); this.men.geometry = mergedFigure(); this.dirty = true;
     try { this.vida?.mapa(ter); } catch (e) { console.error('enfeites:', e); }
   }
   /** Personagens ou fichas redondas. */
@@ -125,21 +126,24 @@ export class Board {
       m.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, { uTer: { value: ter }, uEdge: { value: edge }, uB: { value: new THREE.Vector2(this.W, this.H) }, uOwn: u.own, uOld: u.old, uWave: u.wave, uOrg: u.org, uHi: u.hi, uHc: u.hc });
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz; vUp=normal.y;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vUp; uniform sampler2D uTer,uEdge; uniform vec2 uB,uOrg; uniform vec3 uOwn,uOld,uHc; uniform float uWave,uHi; float ed;')
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vUp; uniform sampler2D uTer,uEdge; uniform vec2 uB,uOrg; uniform vec3 uOwn,uOld,uHc; uniform float uWave,uHi; float ed; float g1(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);} float g2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(g1(i),g1(i+vec2(1,0)),f.x),mix(g1(i+vec2(0,1)),g1(i+vec2(1,1)),f.x),f.y);} float grao;')
           .replace('#include <map_fragment>', `vec2 wuv=vec2(vW.x/uB.x+.5,.5-vW.z/uB.y); vec3 te=texture2D(uTer,wuv).rgb; ed=texture2D(uEdge,wuv).r;
             float wd=distance(vW.xz,uOrg); vec3 ow=mix(uOld,uOwn,smoothstep(1.2,-1.2,wd-uWave)); float li=dot(te,vec3(.3,.59,.11));
-            vec3 ti=ow*(.13+li*1.75); vec3 tp=mix(te,ti,clamp(.5+ed*.5,0.,.94));
+            vec3 ti=ow*(.13+li*1.75); vec3 tp=mix(te,ti,clamp(${{ egito: '.36+ed*.6', antigo: '.42+ed*.55' }[this.mapa] || '.5+ed*.5'},0.,.94));
             vec3 sd=mix(vec3(.05,.035,.025),ow*.35,.55)*(.5+.5*smoothstep(-.1,.8,vW.y));
+            float lod=fwidth(vW.x)+fwidth(vW.z); // de perto o chão ganha grão e relevo; de longe some, para não cintilar
+            grao=(g2(vW.xz*3.1)*.5+g2(vW.xz*8.3)*.3*(1.-smoothstep(.04,.12,lod))+g2(vW.xz*21.)*.2*(1.-smoothstep(.015,.05,lod)))*(1.-smoothstep(.12,.3,lod))+.5*smoothstep(.12,.3,lod);
+            tp*=.86+grao*.28;
+            float cam=.5+.5*sin(vW.y*17.+g2(vW.xz*2.3)*4.); sd*=.72+.5*g2(vec2(vW.x+vW.z,vW.y*5.)*3.)*cam+.2*cam; // camadas de rocha na encosta
             diffuseColor.rgb=mix(sd,tp,step(.5,vUp));`)
+          .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+            if(vUp>.5){ float hh=li*.9+grao*.34; vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1)*faceDirection; vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2)*.55; normal=normalize(abs(dt)*normal-gr); }`)
           .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float wf=smoothstep(1.6,0.,abs(distance(vW.xz,uOrg)-uWave)); totalEmissiveRadiance+=uHc*uHi*(.10+ed*.75)+uOwn*wf*1.6;');
       };
-      m.customProgramCacheKey = () => 'terra';
+      const chave = 'terra' + this.mapa; m.customProgramCacheKey = () => chave;
       const mesh = this.mesh[id] = new THREE.Mesh(g, m); mesh.castShadow = mesh.receiveShadow = true; mesh.userData.id = id; grp.add(mesh);
     }
-    if (this.map.piramides?.length) { // pirâmides de Gizé
-      const g = this.deco = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0xd9b36c, roughness: .9, flatShading: true });
-      for (const [x, z, r] of this.map.piramides) { const p = new THREE.Mesh(new THREE.ConeGeometry(r, r * 1.15, 4).rotateY(Math.PI / 4), m); p.position.set(x, TOP + r * .575, z); p.castShadow = p.receiveShadow = true; g.add(p); } this.s.add(g);
-    }
+    if (this.map.monumentos?.length) this.s.add(this.deco = monumentos(this.map.monumentos, TOP));
     if (!this.map.terr.malvinas) return;
     // bandeira das Malvinas, na cor de quem manda na Argentina
     const [mx, mz] = this.map.terr.malvinas.anchor, f = this.flag = new THREE.Group(); f.position.set(mx, TOP, mz);
@@ -149,10 +153,10 @@ export class Board {
 
   troops() {
     const mk = (cap) => {
-      const m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: .08 });
+      const m = new THREE.MeshStandardMaterial({ roughness: .72, metalness: 0, envMap: this.s.environment, envMapIntensity: .9 });
       m.onBeforeCompile = (sh) => { // cor do jogador só no boneco; espada e elmo ficam com a cor real
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 fixo; attribute float dono; varying vec3 vF; varying float vD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=fixo; vD=dono;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vF; varying float vD;').replace('#include <color_fragment>', 'vec3 cj=vec3(1.);\n#ifdef USE_INSTANCING_COLOR\n cj=vColor.rgb;\n#elif defined(USE_COLOR)||defined(USE_COLOR_ALPHA)\n cj=vColor.rgb;\n#endif\n diffuseColor.rgb=mix(vF,cj,vD);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vD*.42*(1.-.8*dot(diffuseColor.rgb,vec3(.3,.59,.11)));');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vF; varying float vD;').replace('#include <color_fragment>', 'vec3 cj=vec3(1.);\n#ifdef USE_INSTANCING_COLOR\n cj=vColor.rgb;\n#elif defined(USE_COLOR)||defined(USE_COLOR_ALPHA)\n cj=vColor.rgb;\n#endif\n diffuseColor.rgb=mix(vF,cj*(.45+.3*dot(cj,vec3(.3,.59,.11))),vD); float mx=max(vF.r,max(vF.g,vF.b)),mn=min(vF.r,min(vF.g,vF.b)); float aco=(1.-vD)*step(mx-mn,.115)*step(.1,mx), ouro=(1.-vD)*step(.45,vF.r)*step(vF.b,.17);').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(mix(roughnessFactor,.36,aco),.52,ouro);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor=max(aco,ouro)*.8;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vD*.1*(1.-.8*dot(diffuseColor.rgb,vec3(.3,.59,.11)));');
       };
       const i = new THREE.InstancedMesh(mergedFigure(), m, cap); i.setColorAt(0, new THREE.Color()); i.castShadow = true; i.receiveShadow = false; i.frustumCulled = false; i.count = 0; this.s.add(i); return i;
     };

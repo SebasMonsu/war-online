@@ -1,5 +1,5 @@
 // Regras do War (versão brasileira). Sem rede e sem relógio: só estado + ações validadas.
-import { randomInt } from 'node:crypto';
+import { sorteia } from './sorte.js';
 import { MALVINAS, MAPAS, TERR, NEIGH, CONTINENTS, COLORS, contTerrs, cardShape } from './map.js';
 
 const TRADE = [4, 6, 8, 10, 12, 15];
@@ -18,10 +18,10 @@ export function findTrade(cards) {
 
 export class Game {
   constructor(players, opts = {}) {
-    this.rnd = opts.rnd || ((n) => randomInt(n));
+    this.rnd = opts.rnd || sorteia;
     this.map = MAPAS[opts.map] || MAPAS.mundo; this.ids = this.map.ids;
     this.openObjectives = opts.openObjectives !== false;
-    this.p = players.map((x) => ({ id: x.id, name: x.name, color: x.color, bot: !!x.bot, alive: true, killedBy: null, cards: [], obj: null, st: { conq: 0, won: 0, lost: 0, killed: 0 } }));
+    this.p = players.map((x) => ({ id: x.id, name: x.name, color: x.color, bot: !!x.bot, alive: true, killedBy: null, cards: [], obj: null, st: { conq: 0, won: 0, lost: 0, killed: 0, lutas: 0 } }));
     const n = this.p.length;
     if (n < 2) throw new Error('São necessários pelo menos 2 jogadores.');
     this.need = { many: 24, two: 18 };
@@ -196,7 +196,7 @@ export class Game {
       rounds.push({ a, d, la, ld });
       this.p[this.turn].st.won += ld; this.p[def].st.won += la;
     } while (blitz && D.n > 0 && A.n > stop);
-    const won = D.n === 0;
+    const won = D.n === 0; this.p[this.turn].st.lutas++; this.p[def].st.lutas++;
     this.emit('battle', { from, to, p: this.turn, def, a0, d0, rounds, won });
     this.front = won ? to : from;
     if (!won) return;
