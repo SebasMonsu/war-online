@@ -12,3 +12,5 @@ services:
         value: "1"
       - key: SEM_VOZ # a tradução da fala não cabe na memória do plano gratuito
         value: "1"
+      - key: DATABASE_URL # banco Postgres do ranking (Neon); o valor é colado no painel, nunca aqui
+        sync: false

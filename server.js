@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { criaSalas } from './game/salas.js';
 import { Stats } from './game/stats.js';
+import { StatsBanco, conecta } from './game/banco.js';
 import { Tradutor, Fala, LINGUAS } from './game/voz.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -16,7 +17,10 @@ const BOT_MS = +process.env.BOT_MS || 0; // só para testes: pausa fixa dos rob�
 const GRACE = +process.env.GRACE_MS || 25000; // tempo para reconectar antes do robô assumir
 fs.mkdirSync(DATA, { recursive: true });
 if (!process.env.LINK_VIVO) fs.rmSync(path.join(DATA, 'link.txt'), { force: true }); // link de uma sessão anterior já não vale
-const stats = new Stats(path.join(DATA, 'stats.json'));
+const ARQ = path.join(DATA, 'stats.json');
+let stats;
+if (process.env.DATABASE_URL) { stats = new StatsBanco(ARQ, await conecta(process.env.DATABASE_URL.trim())); if (await stats.envia()) console.log('Ranking guardado no banco de dados:', Object.keys(stats.d).length, 'jogadores'); } else stats = new Stats(ARQ);
+for (const s of ['SIGTERM', 'SIGINT']) process.on(s, async () => { if (stats.fila?.length) await Promise.race([stats.envia(), new Promise((r) => setTimeout(r, 8000))]); process.exit(0); });
 const DADOS_MS = +(process.env.DADOS_MS ?? 15000); // espera a pessoa jogar os dados; depois eles caem sozinhos
 const tradutor = new Tradutor(); tradutor.liga(); // já deixa pronto: carregar demora uns 20 s
 
@@ -27,6 +31,7 @@ const MOUNT = [['/vendor/three/', nm('three') + path.sep], ['/vendor/fonts/', nm
 const server = http.createServer((req, res) => {
   let p; try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
   if (p === '/health') { res.end('ok'); return; }
+  if (p === '/ranking-ok') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ banco: !!stats.db, pronto: !!stats.pronto, fila: stats.fila?.length ?? 0 })); return; } // só diz se o ranking está a salvo
   if (p === '/link') { let l = ''; try { l = fs.readFileSync(path.join(DATA, 'link.txt'), 'utf8').trim(); } catch {} res.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }).end(l); return; } // endereço público criado por online.js
   if (p === '/') p = '/index.html';
   const [pre, dir] = MOUNT.find(([a]) => p.startsWith(a));

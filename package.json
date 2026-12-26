@@ -16,10 +16,12 @@
     "@fontsource/saira": "^6.0.0",
     "@fontsource/saira-condensed": "^6.0.0",
     "@fontsource/saira-stencil-one": "^6.0.0",
+    "pg": "^8.23.1",
     "three": "^0.188.0",
     "ws": "^8.23.4"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@napi-rs/canvas": "^1.2.1",
     "polygon-clipping": "^0.15.7",
     "polylabel": "^2.1.0",
