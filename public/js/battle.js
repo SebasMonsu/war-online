@@ -91,10 +91,26 @@ export async function playBattle(B, e, hexA, hexD, ui, fast, skip) {
   if (bt) { B.ups.delete(wake); B.s.remove(bt); }
   B.away = {}; B.dirty = true; ui.end(e); B.highlight({});
 }
+/** Barco mercante dos enfeites: igual ao de guerra, com vela clara. */
+export const naveNeutra = (B) => boat(B, '#e6dcc3');
+/** Viagem longa: a tropa anda até a praia, embarca, contorna a terra e desembarca. */
+async function viagem(B, e, hex) {
+  const A = B.at(e.from), D = B.at(e.to), r = B.vida?.mar?.entre(A, D), n = Math.min(3, e.n), l = []; B.setCount(e.from, B.n[e.from] - e.n); snd.march(); B.arrow(); B.focus(A, D); // mostra a viagem inteira
+  const anda = async (de, ate, ms) => { l.forEach((a, i) => { const o = new THREE.Vector3((i - 1) * .9, 0, 0); a.place(de.clone().add(o)).run(ate.clone().add(o), ms); }); await sleep(ms); };
+  for (let i = 0; i < n; i++) l.push(new Actor(B, hex));
+  if (!r || r.len < 1) await anda(A, D, 3400); // não há mar no caminho: vai por terra
+  else {
+    const p0 = r.em(0), p1 = r.em(r.len), P = (p) => new THREE.Vector3(p.x, TOP, p.z); await anda(A, P(p0), 650);
+    const bt = boat(B, hex); let k = 0; snd.mar?.(); const nav = (dt, T) => { k = Math.min(1, k + dt / 2.1); const p = r.em(r.len * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2)); bt.position.set(p.x, .1 + Math.sin(T * 3.1) * .07, p.z); bt.rotation.set(0, p.r, Math.sin(T * 2.3) * .05); l.forEach((a, i) => { a.st = 'idle'; a.o.position.set(p.x + Math.sin(p.r) * (1 - i) * 1.1, .35, p.z + Math.cos(p.r) * (1 - i) * 1.1); a.o.rotation.y = p.r; }); if (Math.random() < dt * 40) B.fx.smoke.add({ x: p.x + rnd(-.7, .7), y: .2, z: p.z + rnd(-.7, .7), vy: .3, life: .9, s0: .4, s1: 1.4, a: .45, c0: [.8, .9, .92] }); };
+    B.ups.add(nav); nav(0, 0); await sleep(2130); B.ups.delete(nav); B.s.remove(bt); await anda(P(p1), D, 650);
+  }
+  l.forEach((a) => a.remove()); B.setCount(e.to, B.n[e.to] + e.n); B.back();
+}
 /** Tropas caminhando de um território a outro. */
 export async function playMarch(B, e, hex, skip) {
   const put = () => { B.setCount(e.from, B.n[e.from] - e.n); B.setCount(e.to, B.n[e.to] + e.n); };
   if (skip || B.isWrap(e.from, e.to)) return put();
+  if (e.longe) return viagem(B, e, hex);
   const A = B.at(e.from), D = B.at(e.to), l = []; B.setCount(e.from, B.n[e.from] - e.n); snd.march();
   for (let i = 0; i < Math.min(12, e.n); i++) { const o = new THREE.Vector3((i % 3 - 1) * 1.1, 0, (i / 3 | 0) * 1.1); l.push(new Actor(B, hex).place(A.clone().add(o)).run(D.clone().add(o), 1000)); }
   await sleep(1020); l.forEach((a) => a.remove()); B.setCount(e.to, B.n[e.to] + e.n);

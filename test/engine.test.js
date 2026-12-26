@@ -141,3 +141,9 @@ test('voltar à própria vez só enquanto o próximo não fez nada', () => {
 test('uma carta por território conquistado', () => {
   for (const n of [0, 1, 3]) { const g = mk(3, 5); g.turn = 0; g.round = 2; g.beginTurn(); g.flush(); g.phase = 'move'; g.conquered = n; g.act(0, { a: 'next' }); assert.equal(g.p[0].cards.length, n); assert.equal(g.flush().find((e) => e.k === 'card')?.n ?? 0, n); }
 });
+
+test('mover tropas de um continente a outro', () => {
+  const g = mk(3, 5); setAll(g, 1, 3); g.t.brasil = { o: 0, n: 5 }; g.t.japao = { o: 0, n: 1 }; g.turn = 0; g.round = 2; g.beginTurn(); g.pool = { any: 0 }; g.flush(); g.phase = 'move';
+  g.act(0, { a: 'move', from: 'brasil', to: 'japao', n: 4 }); assert.equal(g.t.japao.n, 5); assert.equal(g.t.brasil.n, 1); assert.equal(g.flush().find((e) => e.k === 'march').longe, true);
+  assert.throws(() => g.act(0, { a: 'move', from: 'japao', to: 'brasil', n: 4 })); assert.throws(() => g.act(0, { a: 'move', from: 'brasil', to: 'peru', n: 1 }));
+});

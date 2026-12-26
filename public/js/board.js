@@ -9,6 +9,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { TERR, MAPAS, MALVINAS, contTerrs } from '/shared/map.js';
 import { mergedFigure, usaFicha } from './figures.js';
 import { FX } from './fx.js';
+import { Vida } from './vida.js';
 
 export const TOP = .8; // altura do chão dos territórios
 export const SIZE = 1.15; // tamanho único dos bonecos
@@ -44,12 +45,13 @@ export class Board {
     Object.assign(sun.shadow.camera, { left: -88, right: 88, top: 58, bottom: -58, near: 10, far: 190 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; S.add(sun);
     S.add(new THREE.HemisphereLight(0xbfd4e6, 0x4a3826, .75));
     this.scenery(ter); this.lands(ter, edge); this.troops(); this.makeLabels(); this.tags();
-    this.fx = new FX(S, TOP);
+    this.fx = new FX(S, TOP); 
     const C = this.ctl = new MapControls(this.cam, R.domElement);
     Object.assign(C, { enableDamping: true, dampingFactor: .09, minDistance: 14, maxDistance: 175, maxPolarAngle: 1.22, minPolarAngle: .12, zoomToCursor: true, screenSpacePanning: false });
     { const el = R.domElement, touch = () => { this.lastTouch = performance.now(); this.fly = null; }; let d = null; // só arrastar ou aproximar conta como mexer na câmera; clicar não
       el.addEventListener('pointerdown', (e) => { d = [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { d = null; }); el.addEventListener('pointermove', (e) => { if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 9) touch(); }); el.addEventListener('wheel', touch, { passive: true }); }
     this.composer = null; this.setQuality('alta'); this.resize(); this.home(0);
+    try { this.vida = new Vida(this); this.vida.barco = () => this.boat(); this.vida.mapa(ter); this.vida.liga(this.q !== 'baixa'); } catch (e) { console.error('enfeites:', e); this.vida = null; } // sem enfeites o jogo continua igual
     new ResizeObserver(() => this.resize()).observe(this.el);
     this.pointer(); progress(1);
     R.setAnimationLoop(() => this.frame());
@@ -58,7 +60,12 @@ export class Board {
   scenery(ter) {
     const S = this.s, { W, H } = this;
     this.wn = waves(); this.wn.repeat.set(15, 7);
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: ter, normalMap: this.wn, normalScale: new THREE.Vector2(.13, .13), roughness: .8, metalness: 0 }));
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: ter, normalMap: this.wn, normalScale: new THREE.Vector2(.2, .2), roughness: .66, metalness: 0 }));
+    { const c = document.createElement('canvas'); c.width = c.height = 2; this.costa = { value: new THREE.CanvasTexture(c) }; this.uT = { value: 0 }; } // espuma que chega às praias em ondas
+    sea.material.onBeforeCompile = (sh) => { sh.uniforms.uCosta = this.costa; sh.uniforms.uT = this.uT; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+ uniform sampler2D uCosta; uniform float uT; float hh(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+ vec2 mw=vMapUv*vec2(${W.toFixed(1)},${H.toFixed(1)}); float cd=texture2D(uCosta,vMapUv).r, rr=nn(mw*1.7+uT*.12), on=fract(cd*2.6-uT*.13+rr*.35); float fo=smoothstep(.72,.97,on)*smoothstep(.06,.4,cd)+smoothstep(.36,.62,cd+rr*.12)*.55; diffuseColor.rgb=mix(diffuseColor.rgb*(1.+.10*(nn(mw*.5-uT*.08)-.5)),vec3(.86,.93,.92),clamp(fo*(1.-smoothstep(.68,.92,cd))*(.45+.55*nn(mw*4.5-uT*.3)),0.,1.)*.5);`); };
     this.sea = sea; sea.receiveShadow = true; S.add(sea);
     const wt = wood('#5a3319', '#2a1408'), wm = new THREE.MeshStandardMaterial({ map: wt, roughness: .8 }), b = 3, h = 2.4;
     for (const [w, d, x, z] of [[W + b * 2, b, 0, -H / 2 - b / 2], [W + b * 2, b, 0, H / 2 + b / 2], [b, H, -W / 2 - b / 2, 0], [b, H, W / 2 + b / 2, 0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wm); m.position.set(x, h / 2 - 1.1, z); m.castShadow = m.receiveShadow = true; S.add(m); }
@@ -85,6 +92,7 @@ export class Board {
     for (const k in this.lab) this.lab[k].d.remove();
     this.map = map; this.mapa = id; this.ids = MAPAS[id].ids; this.own = {}; this.n = {}; this.hi = {}; this.away = {}; this.spots = {}; this.pops = {}; this.hover = null; this.linkOn = undefined; this.saved = null;
     this.sea.material.map = ter; this.rotas(); this.lands(ter, edge); this.makeLabels(); this.tags(); this.dirty = true;
+    try { this.vida?.mapa(ter); } catch (e) { console.error('enfeites:', e); }
   }
   /** Personagens ou fichas redondas. */
   setFicha(v) { if (!!v === !!this.ficha) return; this.ficha = !!v; usaFicha(this.ficha); this.men.geometry.dispose(); this.men.geometry = mergedFigure(); this.dirty = true; }
@@ -221,6 +229,8 @@ export class Board {
   at(id) { const [x, z] = this.map.terr[id].anchor; return new THREE.Vector3(x, TOP, z); }
   isWrap(a, b) { return [a, b].sort().join() === 'alasca,vladivostok'; }
 
+  boat() { return this.nave(this); }
+
   // ---------- câmera ----------
   fit() { const a = this.cam.aspect, t = Math.tan(this.cam.fov * Math.PI / 360); return Math.min(172, Math.max(90 / (t * a) * (a < 1 ? .6 : 1), 47 / t)); }
   home(ms = 900) { const d = this.fit(); this.flyTo(new THREE.Vector3(0, 0, 2), d, .52, ms); }
@@ -260,7 +270,7 @@ export class Board {
   setQuality(q) {
     this.q = q; const low = q === 'baixa'; this.r.setPixelRatio(Math.min(devicePixelRatio, low ? 1 : q === 'media' ? 1.5 : 2)); this.sun.castShadow = !low;
     if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } this.sun.shadow.mapSize.setScalar(q === 'alta' ? 4096 : 2048);
-    this.fx && (this.fx.density = low ? .5 : 1);
+    this.fx && (this.fx.density = low ? .5 : 1); this.vida?.liga(!low);
     this.composer?.dispose(); this.composer = null;
     if (q === 'alta') { const c = this.composer = new EffectComposer(this.r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); c.addPass(new RenderPass(this.s, this.cam)); c.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .4, 1.6)); c.addPass(new OutputPass()); }
     this.resize();
@@ -271,7 +281,7 @@ export class Board {
     const now = performance.now(), raw = (now - this.last) / 1000; this.last = now; const dt = Math.min(raw, .05); this.time += dt; const T = this.time;
     if (!this.auto) this.auto = { n: 0, s: 0 }; // reduz a qualidade sozinho em computadores lentos
     if (raw < .5) { this.auto.n++; this.auto.s += raw; if (this.auto.n === 90) { const fps = 90 / this.auto.s; this.fps = fps; this.auto = { n: 0, s: 0 }; if (this.autoQ && fps < 20 && this.q !== 'baixa' && document.visibilityState === 'visible') this.setQuality(this.q === 'alta' ? 'media' : 'baixa'); } }
-    this.wn.offset.set(T * .006, T * .004);
+    this.wn.offset.set(T * .006, T * .004); this.uT.value = T;
     for (const id in this.u) { const u = this.u[id], h = this.hi[id], g = h ? h[1] * (h[2] ? .62 + .38 * Math.sin(T * 4.5) : 1) : id === this.hover ? .35 : 0; u.hi.value += (g - u.hi.value) * Math.min(1, dt * 12); if (!h && id === this.hover) u.hc.value.set('#fff3d0'); if (u.wave.value < 60) u.wave.value += dt * 15; else u.wave.value = 1e3; }
     if (this.cloth) { const a = this.cloth.geometry.attributes.position, p = this.cloth.userData.p; for (let i = 0; i < a.count; i++) { const x = p[i * 3]; a.setZ(i, Math.sin(x * 3.6 - T * 6) * .13 * x); } a.needsUpdate = true; }
     if (this.arr) this.arr.material.uniforms.t.value = T;

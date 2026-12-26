@@ -10,7 +10,7 @@ import { Game } from './game/engine.js';
 import { botAction } from './game/bot.js';
 import { Stats } from './game/stats.js';
 import { Tradutor, Fala, LINGUAS } from './game/voz.js';
-import { MAPAS, COLORS, MAX_PLAYERS, battleMs, NOTICE } from './game/map.js';
+import { MAPAS, COLORS, MAX_PLAYERS, battleMs, marchMs, NOTICE } from './game/map.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = +process.env.PORT || 3777;
@@ -147,7 +147,7 @@ class Room {
   push(start) {
     const g = this.game, ev = g.flush(), now = Date.now();
     let anim = 0;
-    for (const e of ev) { if (e.k === 'battle') anim += battleMs(e.rounds.length, this.opts.fast); if (e.k === 'march') anim += 1050; if (e.k === 'out' || (e.k === 'conquer' && (e.malvinas || e.cont))) anim += NOTICE.big; if (e.k === 'turn') { this.mem = {}; this.deadline = this.opts.timer ? now + this.opts.timer * 1000 + NOTICE.turn + (start ? NOTICE.mission : 0) : null; anim += NOTICE.turn; } }
+    for (const e of ev) { if (e.k === 'battle') anim += battleMs(e.rounds.length, this.opts.fast); if (e.k === 'march') anim += marchMs(e); if (e.k === 'out' || (e.k === 'conquer' && (e.malvinas || e.cont))) anim += NOTICE.big; if (e.k === 'turn') { this.mem = {}; this.deadline = this.opts.timer ? now + this.opts.timer * 1000 + NOTICE.turn + (start ? NOTICE.mission : 0) : null; anim += NOTICE.turn; } }
     this.hold = Math.max(this.hold || 0, now) + anim;
     if (ev.some((e) => e.k === 'volta')) { this.mem = {}; this.hold = now + 1200; this.deadline = this.opts.timer ? now + Math.max(15000, this.sobra || 0) : null; }
     if (this.deadline && !ev.some((e) => e.k === 'turn')) this.deadline += anim; // a animação não gasta o tempo de ninguém

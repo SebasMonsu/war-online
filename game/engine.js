@@ -224,21 +224,21 @@ export class Game {
   move({ from, to, n }) {
     this.need_(this.phase === 'move' || this.phase === 'attack', 'Agora não é hora de deslocar.');
     this.need_(this.round > 1, 'Na primeira rodada só se colocam exércitos.');
-    this.need_(this.mine(from) && this.mine(to) && NEIGH[from].includes(to), 'Só dá para deslocar entre territórios seus que sejam vizinhos.');
+    this.need_(this.mine(from) && this.mine(to) && from !== to, 'Só dá para deslocar entre territórios seus.');
     this.need_(this.movable(from) > 0, 'Esses exércitos não podem mais se deslocar nesta jogada.');
     this.int(n, 1, this.movable(from));
     this.phase = 'move';
     this.t[from].n -= n; this.t[to].n += n; this.moved[to] = (this.moved[to] || 0) + n;
-    this.emit('march', { p: this.turn, from, to, n });
+    this.emit('march', { p: this.turn, from, to, n, ...(NEIGH[from].includes(to) ? {} : { longe: true }) });
   }
-  canMove() { return this.land(this.turn).some((t) => this.movable(t) > 0 && NEIGH[t].some((x) => this.mine(x))); }
+  canMove() { const l = this.land(this.turn); return l.length > 1 && l.some((t) => this.movable(t) > 0); }
   /** Vai direto para uma etapa mais adiante da mesma jogada (nunca volta). */
   go({ to }) {
     const L = ['reinforce', 'attack', 'move'], k = L.indexOf(to);
     this.need_(k > 0, 'Etapa desconhecida.');
     this.need_(this.round > 1, 'Na primeira rodada só se colocam exércitos. A partir da segunda dá para atacar e mover.');
     this.need_(k >= L.indexOf(this.phase), 'Nesta jogada não dá mais para voltar a essa etapa.');
-    this.need_(to !== 'move' || this.phase === 'move' || this.canMove(), 'Você não tem exércitos livres com um vizinho seu para mover.');
+    this.need_(to !== 'move' || this.phase === 'move' || this.canMove(), 'Você não tem exércitos livres para mover.');
     while (this.phase !== to) this.next();
   }
   next() {

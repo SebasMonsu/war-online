@@ -99,5 +99,7 @@ export const cardShape = (id) => (id.startsWith('coringa') ? 'coringa' : SHAPES[
 export const PACE = { run: 1700, end: 2300, round: (n) => Math.max(1000, 2700 - (n - 1) * 260), fast: .5 };
 /** Duração da animação de um combate; o servidor usa para dar tempo ao cronômetro e aos robôs. */
 export const battleMs = (n, fast) => Math.round((PACE.run + PACE.round(n) * n + PACE.end) * (fast ? PACE.fast : 1));
+/** Duração da marcha: quem vai para longe viaja de barco. */
+export const marchMs = (e) => (e.longe ? 3900 : 1050);
 /** Pausa dos avisos grandes na tela. */
 export const NOTICE = { turn: 2200, big: 2600, mission: 20000 };

@@ -12,9 +12,11 @@ Dê dois cliques em `jogar.bat` (ou rode `npm start`) e abra http://localhost:37
 ## Regras próprias desta versão
 
 - As Islas Malvinas são de quem tem a Argentina, contam como 1 território e não podem ser atacadas.
-- Objetivos abertos por padrão..
+- O objetivo de cada jogador é secreto e só existem os das cartas do jogo de verdade.
+- Cada território conquistado na jogada vale uma carta.
+- Dá para mover tropas entre quaisquer territórios seus, até de outro continente.
 - Cada exército é um boneco com espada, todos do mesmo tamanho.
-- Com 2 jogadores, os objetivos por quantidade sobem de 24 para 32 e de 18 para 26 territórios.
+- Com 2 jogadores, no mapa do mundo só saem objetivos de continentes.
 - Quem cai tem 25 segundos para voltar antes de um robô jogar no lugar, e pode voltar depois. Sair da partida conta como derrota.
 
 ## Para mexer

@@ -15,6 +15,15 @@ export function slash() { if (!ready('x', .08)) return; const t = C.currentTime;
 export function dice() { if (!ready('d', .1)) return; const t = C.currentTime; for (let i = 0; i < 9; i++) hiss(t + i * .042 + Math.random() * .02, .025, .22, 'bandpass', 2600 + Math.random() * 2200, 1900, 5); }
 export function march() { if (!ready('p', .3)) return; const t = C.currentTime; for (let i = 0; i < 6; i++) hiss(t + i * .13, .06, .22, 'lowpass', 520, 130); }
 export function plop() { if (!ready('l', .04)) return; const t = C.currentTime + .28; tone(t, .09, .3, 'sine', 210, 90); hiss(t, .05, .2, 'lowpass', 1500, 400); }
+/** Mar ao fundo, bem baixo: ondas que vão e voltam, e uma gaivota de vez em quando. */
+let mares = null;
+export function ambiente(v) {
+  if (!C || !noise) return; if (!mares && v) { const s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(), o = C.createOscillator(), og = C.createGain(), m = C.createGain(); s.buffer = noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = 520; g.gain.value = .05; o.frequency.value = .11; og.gain.value = .03; o.connect(og).connect(g.gain); m.gain.value = 0; s.connect(f).connect(g).connect(m).connect(out); s.start(); o.start(); mares = m; }
+  mares?.gain.setTargetAtTime(v ? 1 : 0, C.currentTime, .8);
+}
+export function gaivota() { if (!ready('g', 6)) return; const t = C.currentTime, p = .9 + Math.random() * .25; for (let i = 0; i < 3; i++) tone(t + i * .24, .17, .018, 'triangle', 1500 * p, 980 * p, .03); }
+setInterval(() => { const v = on && !document.hidden && document.body.classList.contains('game'); ambiente(v); if (v && Math.random() < .12) gaivota(); }, 2000);
+export function mar() { if (ready('m', 1)) hiss(C.currentTime, 1.6, .16, 'lowpass', 900, 260); }
 export function click() { if (ready('c', .03)) hiss(C.currentTime, .02, .2, 'bandpass', 2300, 1500, 3); }
 const horn = (t, f, d, v = .1) => { for (const k of [1, 1.004, 2]) tone(t, d, k === 2 ? v * .35 : v, 'sawtooth', f * k, f * k, .03); };
 export function myTurn() { if (!ready('t', 1)) return; const t = C.currentTime; horn(t, 392, .18); horn(t + .2, 523, .18); horn(t + .4, 659, .55); }
