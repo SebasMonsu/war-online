@@ -1,0 +1,7 @@
+*.exe
+*.log
+data/
+node_modules/
+tools/bin/
+tools/cloudflared/
+tools/modelos/

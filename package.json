@@ -1,0 +1,32 @@
+{
+  "name": "war-de-palito",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jogo de War online em 3D com bonecos de palito, voz e salas por código",
+  "scripts": {
+    "start": "node server.js",
+    "map": "node tools/build-map.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@fontsource/saira": "^6.0.0",
+    "@fontsource/saira-condensed": "^6.0.0",
+    "@fontsource/saira-stencil-one": "^6.0.0",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "polygon-clipping": "^0.15.7",
+    "polylabel": "^2.1.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "optionalDependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  }
+}
