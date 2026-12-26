@@ -12,6 +12,7 @@ test('ranking: sobrevive a reinício, arquivo estragado e arquivo apagado', () =
   try {
     let s = new Stats(f); s.record('a'.repeat(20), 'Ana', true, ST); s.record('b'.repeat(20), 'Beto', false, ST); s.record('a'.repeat(20), 'Ana', true, ST);
     const bom = (x) => { const t = x.top(1, 'b'.repeat(20)); assert.deepEqual(t.map((r) => [r.pos, r.name, r.wins, r.games, r.lutas, !!r.eu]), [[1, 'Ana', 2, 2, 14, false], [2, 'Beto', 0, 1, 7, true]]); };
+    s.record('teste-do-ranking-permanente', 'Teste', true, ST); assert.equal(s.top().length, 2); // o jogador de teste não aparece
     bom(new Stats(f)); fs.writeFileSync(f, '{"quebrado'); bom(new Stats(f)); fs.rmSync(f); s = new Stats(f); bom(s);
     fs.writeFileSync(f, JSON.stringify({ x: { name: 'Antigo', wins: 1, games: 2, conq: 0, killed: 0, won: 0 } })); assert.equal(new Stats(f).top()[0].lutas, 0); // dados de antes de contar lutas
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 
 const ZERO = { wins: 0, games: 0, lutas: 0, conq: 0, killed: 0, won: 0, streak: 0, best: 0 }, COPIAS = 30;
+const TESTE = createHash('sha256').update('teste-do-ranking-permanente').digest('hex').slice(0, 24); // jogador usado para conferir a hospedagem: nunca aparece na tabela
 export class Stats {
   constructor(file) { this.file = file; this.dir = path.join(path.dirname(file), 'copias-ranking'); this.d = this.carrega(); }
   copias() { try { return fs.readdirSync(this.dir).filter((f) => /^ranking-\d{4}-\d\d-\d\d\.json$/.test(f)).sort(); } catch { return []; } }
@@ -29,7 +30,7 @@ export class Stats {
   }
   /** Os `n` primeiros e, se ficar de fora, a linha de quem pergunta. */
   top(n = 10, token) {
-    const eu = token && this.key(token), l = Object.entries(this.d).sort(([, a], [, b]) => b.wins - a.wins || (b.lutas || 0) - (a.lutas || 0) || a.games - b.games);
+    const eu = token && this.key(token), l = Object.entries(this.d).filter(([k]) => k !== TESTE).sort(([, a], [, b]) => b.wins - a.wins || (b.lutas || 0) - (a.lutas || 0) || a.games - b.games);
     return l.map(([k, { name, wins, games, lutas = 0 }], i) => ({ pos: i + 1, name, wins, games, lutas, ...(k === eu ? { eu: true } : {}) })).filter((x) => x.pos <= n || x.eu);
   }
 }

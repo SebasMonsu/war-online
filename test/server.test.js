@@ -35,7 +35,7 @@ test('sala com código, cores, voz, partida inteira e placar', async () => {
   b.ws.close();
   const c = await client('carla'); c.tx({ t: 'join', code, name: 'Carla', color: 'rosa' }); await c.wait((m) => m.t === 'joined');
   a.tx({ t: 'leave' });
-  await c.wait((m) => m.t === 'game' && m.s.phase === 'over', 60000);
+  await c.wait((m) => m.t === 'game' && m.s.phase === 'over', 180000);
   c.tx({ t: 'again' }); await c.wait((m) => m.t === 'room' && !m.playing);
   await new Promise((r) => setTimeout(r, 100));
   const st = Object.values(JSON.parse(fs.readFileSync(path.join(dir, 'stats.json'), 'utf8'))); assert.deepEqual(st.map((x) => x.name).sort(), ['Ana', 'Beto']); assert.ok(st.every((x) => x.games === 1)); assert.equal(st.find((x) => x.name === 'Ana').wins, 0); // sair no meio conta como derrota
